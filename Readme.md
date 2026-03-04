@@ -1,0 +1,642 @@
+# create-saas-project
+
+Multi-agent framework that turns Claude Code into a team of 10 AI specialists. One `npx` command scaffolds 84 files — agents, skills, commands, document templates, and a state machine. Then you type `/research-idea` and the pipeline takes you from raw idea to deployed product.
+
+```bash
+npx create-saas-project my-app
+cd my-app
+claude
+> /research-idea "AI tool that helps freelancers track invoices"
+```
+
+## How it works
+
+The project runs a strict 8-step pipeline. Each step produces documents, each document has typed dependencies, and the state machine enforces the order.
+
+```
+ ┌─ Phase 1-2 ─────────────────────────────────────────────────────────────┐
+ │                                                                         │
+ │  /research-idea         researcher agent searches the web               │
+ │        ↓                3 raw research files → research/                │
+ │  /review → /approve                                                     │
+ │        ↓                                                                │
+ │  /build-idea            product-architect fills 6 docs                  │
+ │        ↓                idea-brief, competitors, IP, market,            │
+ │  /review → /approve     customers, validation verdict                   │
+ │                                                                         │
+ ├─ Phase 3 ───────────────────────────────────────────────────────────────┤
+ │                                                                         │
+ │  /build-product         product-architect + content-writer              │
+ │        ↓                PRD, user flows, pages map, copy, pricing       │
+ │  /review → /approve     5 docs                                         │
+ │                                                                         │
+ ├─ Phase 4 ───────────────────────────────────────────────────────────────┤
+ │                                                                         │
+ │  /build-marketing       marketer + content-writer                       │
+ │        ↓                strategy, landing page, content plan, ads       │
+ │  /review → /approve     4 docs                                         │
+ │                                                                         │
+ ├─ Phase 5 ───────────────────────────────────────────────────────────────┤
+ │                                                                         │
+ │  /build-design          designer agent                                  │
+ │        ↓                design system, UI/UX specs, decisions log       │
+ │  /review → /approve     3 docs                                         │
+ │                                                                         │
+ ├─ Phase 6 ───────────────────────────────────────────────────────────────┤
+ │                                                                         │
+ │  /build-architecture    tech-architect → frontend-dev →                 │
+ │        ↓                backend-dev → devops (4 agents sequential)      │
+ │  /review → /approve     10 docs: stack, data model, API, deploy, etc.  │
+ │                                                                         │
+ ├─ Phase 7 ───────────────────────────────────────────────────────────────┤
+ │                                                                         │
+ │  /plan-development      backend-dev + frontend-dev                      │
+ │        ↓                atomic task list with dependencies and AC       │
+ │  /review → /approve                                                     │
+ │                                                                         │
+ ├─ Phase 8 ───────────────────────────────────────────────────────────────┤
+ │                                                                         │
+ │  /dev                   runs tasks one by one                           │
+ │        ↓                delegates to backend/frontend/devops/content    │
+ │  /dev --auto            auto-mode: runs all tasks sequentially          │
+ │                                                                         │
+ └─────────────────────────────────────────────────────────────────────────┘
+```
+
+Between every step: `/review` (inspect each document, edit or regenerate) then `/approve` (lock documents, advance state machine). The system won't let you skip steps.
+
+## Quick start
+
+### 1. Create project
+
+```bash
+npx create-saas-project my-saas
+cd my-saas
+```
+
+### 2. Check status
+
+```bash
+./status.sh
+```
+
+```
+  ◆ my-saas — SaaS Engine
+  ─────────────────────────────────────────
+
+  ○ research-idea        not_started
+  ✗ build-idea           locked
+  ✗ build-product        locked
+  ✗ build-marketing      locked
+  ✗ build-design         locked
+  ✗ build-architecture   locked
+  ✗ plan-development     locked
+  ✗ dev                  locked
+
+  Documents: 0 approved / 0 draft / 43 empty / 43 total
+
+  Next: claude → /research-idea
+```
+
+### 3. Launch Claude Code and go
+
+```bash
+claude
+```
+
+```
+> /research-idea "Online invoice tracker for freelancers"
+```
+
+The researcher agent will:
+- Ask about your idea (if description is vague)
+- Search the web for competitors, market data, audience pain points
+- Save raw findings to `research/` (3 files)
+- Update state and log
+
+Then follow the pipeline:
+
+```
+> /review              # inspect research files one by one
+> /approve             # lock step, unlock /build-idea
+> /build-idea          # agent asks 6-8 questions, fills 6 docs
+> /review              # inspect all 6 documents
+> /approve             # lock step, unlock /build-product
+> /build-product       # ...and so on through all 8 steps
+```
+
+## Full pipeline reference
+
+### Step 1: `/research-idea`
+
+**Agent:** researcher
+**Input:** Your idea description (2-5 sentences)
+**Output:** 3 research files in `research/`
+
+| File | Content |
+|------|---------|
+| `competitors-raw.md` | 5-10 competitors: features, pricing, ratings, weaknesses, ad spend |
+| `market-raw.md` | TAM/SAM/SOM (top-down + bottom-up), Google Trends, funding, demand signals |
+| `audience-raw.md` | Pain points scored by frequency/intensity, 2-3 personas, 20+ language bank quotes |
+
+The researcher uses web search extensively. Every claim has a source. Numbers beat adjectives.
+
+### Step 2: `/build-idea`
+
+**Agent:** product-architect
+**Prerequisite:** research-idea approved
+**Output:** 6 documents (phases 1-2)
+
+Before generating, the agent asks 6-8 closed questions (A/B/C format) based on research data: target segment, positioning, differentiator, geography, team size, revenue goal.
+
+| Document | Type | What it captures |
+|----------|------|-----------------|
+| `idea-brief.md` | frozen | One-sentence pitch, problem, target user, UVP, revenue model, success criteria |
+| `competitor-analysis.md` | snapshot | Feature matrix, scoring table, positioning map, opportunity gaps |
+| `ip-registry.md` | log | Product name options, domains, social handles, trademarks |
+| `market-research.md` | snapshot | TAM/SAM/SOM with formulas, growth trends, demand signals |
+| `customer-research.md` | snapshot | 2-3 personas, pain points with real quotes, WTP signals |
+| `validation-verdict.md` | frozen | GO/NO-GO scorecard (5 criteria, 1-5 each), final decision |
+
+If the verdict is NO-GO, `/approve` will show a strong warning before proceeding.
+
+### Step 3: `/build-product`
+
+**Agents:** product-architect (structure) → content-writer (copy)
+**Prerequisite:** build-idea approved
+**Output:** 5 documents (phase 3)
+
+Agent asks 4-6 questions: MVP feature split, free plan, trial rules, critical flows, integrations.
+
+| Document | Type | What it captures |
+|----------|------|-----------------|
+| `prd.md` | snapshot | Features (MVP vs Later), priority matrix, user stories with AC, NFRs |
+| `user-flows.md` | snapshot | Step-by-step flows: registration, onboarding, core action, billing, settings |
+| `pages-screens-map.md` | snapshot | Every screen: name, URL, purpose, key elements, connected flows |
+| `pricing-business-rules.md` | snapshot | Tiers, features per tier, trial rules, quotas, billing cycles |
+| `content-copy-doc.md` | snapshot | Copy per screen, microcopy, email templates, SEO meta tags, tone of voice |
+
+### Step 4: `/build-marketing`
+
+**Agents:** marketer (strategy + research) → content-writer (all copy)
+**Prerequisite:** build-product approved
+**Output:** 4 documents (phase 4)
+
+The marketer does additional web research on competitor marketing channels before writing strategy. Asks 3-5 questions: budget, preferred channels, launch strategy, content capacity.
+
+| Document | Type | What it captures |
+|----------|------|-----------------|
+| `marketing-strategy.md` | snapshot | Positioning, messaging pillars (3), channel strategy, budget, 90-day plan |
+| `landing-page-copy.md` | snapshot | Full landing page: hero, problem, solution, features, pricing, FAQ, CTAs |
+| `content-plan.md` | snapshot | 30-day calendar, content pillars, 20+ SEO keywords, 30+ topic ideas |
+| `ad-creatives-brief.md` | snapshot | Ad copy variants per platform, target audiences, A/B hypotheses |
+
+### Step 5: `/build-design`
+
+**Agent:** designer
+**Prerequisite:** build-marketing approved
+**Output:** 3 documents (phase 5)
+
+Asks 3-4 questions: visual style, inspiration apps, primary color palette, dashboard layout.
+
+| Document | Type | What it captures |
+|----------|------|-----------------|
+| `design-system.md` | snapshot | Tokens: colors, typography (1.25 Major Third), spacing (4px grid), shadows, breakpoints, components |
+| `ui-ux-specs.md` | snapshot | Per-screen layouts, component usage, responsive behavior, states (loading/error/empty) |
+| `design-decisions-log.md` | log | Initial design decisions with rationale and alternatives |
+
+### Step 6: `/build-architecture`
+
+**Agents:** tech-architect → frontend-developer → backend-developer → devops
+**Prerequisite:** build-design approved
+**Output:** 10 documents (phase 6)
+
+Tech-architect asks 3-5 questions: stack preference, hosting, auth, payments. Remaining agents derive everything from approved docs.
+
+| Document | Type | Agent |
+|----------|------|-------|
+| `technical-architecture.md` | snapshot | tech-architect |
+| `dev-conventions.md` | frozen | tech-architect |
+| `frontend-architecture.md` | snapshot | frontend-developer |
+| `data-model.md` | snapshot | backend-developer |
+| `api-reference.md` | snapshot | backend-developer |
+| `deploy-guide.md` | snapshot | devops |
+| `services-vendors-registry.md` | snapshot | devops |
+| `security-privacy-doc.md` | snapshot | devops |
+| `infrastructure-plan.md` | snapshot | devops |
+| `database-migrations-log.md` | log | devops |
+
+### Step 7: `/plan-development`
+
+**Agents:** backend-developer (backend tasks) → frontend-developer (frontend tasks)
+**Prerequisite:** build-architecture approved
+**Output:** `.claude/state/development-plan.md`
+
+Generates an ordered task list with dependencies and acceptance criteria. Categories: SETUP, DATABASE, BACKEND-API, AUTH, FRONTEND-SHELL, FRONTEND-FEATURES, CONTENT, INTEGRATION, DEPLOY. Typically 30-80 tasks.
+
+### Step 8: `/dev`
+
+**Agents:** backend-developer, frontend-developer, devops, content-writer
+**Prerequisite:** plan-development approved
+**Modes:** `/dev` (one task at a time) or `/dev --auto` (all tasks sequentially)
+
+For each task:
+1. Shows task details and acceptance criteria
+2. Delegates to the assigned agent with full project context
+3. Agent writes code in `src/`
+4. Validates: lint, type check, tests, AC mapping
+5. Marks task as done, picks next
+
+Progress bar shows completion percentage. Run `/dev B-003` to execute a specific task.
+
+## Control commands
+
+These commands work at any point in the pipeline:
+
+### `/review [step-name | doc-name]`
+
+Presents documents one by one. For each: full content + actions:
+- **[A] Approve** — mark as reviewed
+- **[E] Edit** — describe changes, agent applies them
+- **[R] Regenerate** — discard and rebuild from scratch
+- **[S] Skip** — move to next
+- **[Q] Quit** — stop review
+
+### `/approve [step-name]`
+
+Locks all documents in the step (sets status to `approved`), advances `current_step` to the next in the chain. If documents weren't reviewed, warns and asks for confirmation.
+
+### `/update <document-name>`
+
+Updates a specific document after it was approved. Respects document types:
+- **frozen** — warns about cascade impact, requires confirmation
+- **snapshot** — delegates to owner agent, applies changes
+- **log** — appends new entry at the TOP (newest first)
+- **tracker** — adds/updates rows, never deletes
+
+After updating, sets downstream approved documents to `needs_update` and shows cascade warning.
+
+### `/log <type> <message>`
+
+Adds entries to log documents. Types: `changelog`, `migration`, `experiment`, `decision`, `issue`. Each type has a structured template. Entries always go at the top (newest first).
+
+### `/add-feature <description>`
+
+Creates a feature entry in `new-feature-prd.md` with user stories, screens affected, data model changes, API changes, and implementation tasks. If the dev step is active, offers to append tasks to the development plan.
+
+### `/maintain`
+
+Audits all documents for staleness, consistency, and gaps. Runs security scan, dependency check, performance check. Generates a maintenance report.
+
+## State machine
+
+### Step lifecycle
+
+```
+not_started ──→ in_progress ──→ completed ──→ approved
+                     ↑              │              │
+                     │              ↓              ↓
+                     └──────── (re-run)    (next step unlocked)
+```
+
+Each build command sets `in_progress` at start, `completed` when done. `/approve` sets `approved` and advances `current_step`.
+
+### Document lifecycle
+
+```
+empty ──→ draft ──→ reviewed ──→ approved ──→ needs_update ──→ draft
+```
+
+- `empty → draft` — agent fills the document
+- `draft → reviewed` — user runs `/review` and approves
+- `reviewed → approved` — user runs `/approve`
+- `approved → needs_update` — upstream dependency changed (cascade)
+- `needs_update → draft` — agent re-reads upstream and patches
+
+### Document types
+
+| Type | Count | Behavior |
+|------|-------|----------|
+| **frozen** | 3 | Filled once. Changing triggers full cascade. (`idea-brief`, `validation-verdict`, `dev-conventions`) |
+| **snapshot** | 27 | Current version. Updated when upstream changes via `/update`. |
+| **log** | 6 | Append-only, newest first. Never edit past entries. (`changelog`, `experiments-log`, `design-decisions-log`, `database-migrations-log`, `ip-registry`, `known-issues`) |
+| **tracker** | 3 | Living tables. Rows added/updated, never deleted. (`metrics-dashboard`, `financial-tracker`, `user-feedback-tracker`) |
+
+### Dependency graph
+
+39 documents form a DAG. When an upstream document changes, all downstream dependents are marked `needs_update`.
+
+```
+Phase 1-2: Idea + Validation
+─────────────────────────────────────────────────
+  idea-brief
+    ├→ competitor-analysis
+    ├→ market-research ←(idea-brief, competitor-analysis)
+    ├→ customer-research ←(idea-brief, competitor-analysis)
+    └→ validation-verdict ←(market, customer, competitor)
+
+Phase 3: Product
+─────────────────────────────────────────────────
+  prd ←(validation-verdict, customer-research, competitor-analysis)
+    ├→ user-flows
+    │    └→ pages-screens-map ←(prd, user-flows)
+    │         └→ content-copy-doc ←(prd, pages-map)
+    └→ pricing-business-rules ←(prd, market, competitor)
+
+Phase 4: Marketing
+─────────────────────────────────────────────────
+  marketing-strategy ←(prd, customer-research, competitor-analysis)
+    ├→ landing-page-copy ←(strategy, prd, content-copy-doc)
+    ├→ content-plan ←(strategy, customer-research)
+    └→ ad-creatives-brief ←(strategy, landing-page, customer-research)
+
+Phase 5: Design
+─────────────────────────────────────────────────
+  design-system ←(prd, pages-map, landing-page-copy)
+    └→ ui-ux-specs ←(design-system, pages-map, user-flows, content-copy)
+  design-decisions-log (standalone)
+
+Phase 6: Architecture
+─────────────────────────────────────────────────
+  technical-architecture ←(prd, user-flows, pages-map, design-system)
+    ├→ frontend-architecture ←(tech-arch, pages-map, design-system, ui-ux)
+    ├→ data-model ←(tech-arch, prd, user-flows)
+    │    ├→ api-reference ←(tech-arch, data-model, user-flows)
+    │    ├→ database-migrations-log ←(data-model)
+    │    └→ security-privacy-doc ←(tech-arch, data-model)
+    ├→ dev-conventions ←(tech-arch)
+    ├→ services-vendors-registry ←(tech-arch)
+    │    ├→ deploy-guide ←(tech-arch, services-vendors)
+    │    └→ infrastructure-plan ←(tech-arch, services-vendors)
+    └→ ...
+
+Phase 7-9: Post-launch (filled via /update, /log, /maintain, /add-feature)
+─────────────────────────────────────────────────
+  growth-playbook ←(marketing-strategy, prd)
+  metrics-dashboard ←(growth-playbook, prd)
+  financial-tracker ←(pricing, services-vendors)
+  user-feedback-tracker ←(prd)
+  experiments-log ←(growth-playbook)
+  known-issues, changelog (standalone logs)
+  user-facing-docs-faq ←(prd, user-flows, content-copy, security)
+  roadmap ←(prd, feedback-tracker, metrics)
+  new-feature-prd ←(roadmap, feedback-tracker, prd)
+  integrations-doc ←(tech-arch, api-reference, roadmap)
+```
+
+## Project structure
+
+```
+my-app/
+├── .claude/
+│   ├── agents/                         # 10 AI agent system prompts
+│   │   ├── researcher.md               #   web research, data collection
+│   │   ├── product-architect.md        #   idea → PRD → product docs
+│   │   ├── content-writer.md           #   copy, microcopy, emails
+│   │   ├── marketer.md                 #   strategy, channels, ads
+│   │   ├── designer.md                 #   design system, UI/UX specs
+│   │   ├── tech-architect.md           #   stack, architecture decisions
+│   │   ├── backend-developer.md        #   data model, API, server
+│   │   ├── frontend-developer.md       #   components, pages, client
+│   │   ├── devops.md                   #   deploy, infra, CI/CD
+│   │   └── maintainer.md              #   doc updates, changelog
+│   ├── commands/                       # 14 slash commands
+│   │   ├── research-idea.md            #   → researcher
+│   │   ├── build-idea.md              #   → product-architect
+│   │   ├── build-product.md           #   → product-architect + content-writer
+│   │   ├── build-marketing.md         #   → marketer + content-writer
+│   │   ├── build-design.md            #   → designer
+│   │   ├── build-architecture.md      #   → tech/frontend/backend/devops
+│   │   ├── plan-development.md        #   → backend + frontend
+│   │   ├── dev.md                     #   → task-specific agent
+│   │   ├── review.md                  #   document review loop
+│   │   ├── approve.md                 #   lock step, advance state
+│   │   ├── update.md                  #   update approved docs
+│   │   ├── add-feature.md            #   add feature post-launch
+│   │   ├── log.md                     #   append to log docs
+│   │   └── maintain.md               #   audit all docs
+│   ├── skills/                        # 18 knowledge bases
+│   │   ├── project-context/           #   state machine rules
+│   │   ├── document-templates/        #   section structures for all docs
+│   │   ├── document-lifecycle/        #   types, metablocks, transitions
+│   │   ├── cascade-logic/             #   dependency graph, fill order
+│   │   ├── question-strategy/         #   how agents ask questions
+│   │   ├── web-research/              #   search methodology
+│   │   ├── market-analysis/           #   TAM/SAM/SOM frameworks
+│   │   ├── competitor-analysis/       #   SWOT, feature matrix
+│   │   ├── pricing-patterns/          #   SaaS pricing models
+│   │   ├── landing-page-patterns/     #   conversion patterns
+│   │   ├── saas-marketing-channels/   #   channel selection
+│   │   ├── design-system-patterns/    #   tokens, typography, components
+│   │   ├── user-flow-patterns/        #   standard SaaS flows
+│   │   ├── frontend-architecture/     #   Next.js, App Router
+│   │   ├── database-design/           #   PostgreSQL, RLS, migrations
+│   │   ├── api-design/                #   REST, errors, pagination
+│   │   ├── infrastructure-patterns/   #   hosting, CI/CD, Docker
+│   │   └── security-checklist/        #   OWASP, auth, encryption
+│   └── state/
+│       ├── project-state.json         # state machine (single source of truth)
+│       └── logs/actions.log           # append-only action log
+├── docs/                              # 39 document templates
+│   ├── phase-1-idea/                  #   3 docs
+│   ├── phase-2-validation/            #   3 docs
+│   ├── phase-3-product/               #   5 docs
+│   ├── phase-4-marketing/             #   4 docs
+│   ├── phase-5-design/                #   3 docs
+│   ├── phase-6-architecture/          #   10 docs
+│   ├── phase-7-growth/                #   5 docs
+│   ├── phase-8-support/               #   3 docs
+│   └── phase-9-expansion/             #   3 docs
+├── research/                          # raw web research data
+├── src/                               # source code (created during /dev)
+└── status.sh                          # terminal status dashboard
+```
+
+## 10 agents
+
+Each agent is a detailed system prompt with role, skills to read, process, output format, failure modes, and coordination rules.
+
+| Agent | Role | Phases | Documents owned |
+|-------|------|--------|----------------|
+| **researcher** | Web research: competitors, market, audience, pricing | 1 | research files (3) |
+| **product-architect** | Idea → PRD → product decisions | 1-3 | idea-brief, competitors, IP, market, customer, verdict, prd, flows, pages, pricing, financial-tracker, feedback-tracker, roadmap, new-feature-prd |
+| **content-writer** | All user-facing text: copy, emails, microcopy, SEO | 3-4 | content-copy-doc, landing-page-copy, content-plan, ad-creatives, FAQ |
+| **marketer** | Strategy, positioning, channels, budget | 4, 7 | marketing-strategy, growth-playbook, metrics-dashboard, experiments-log |
+| **designer** | Design system, UI/UX specifications | 5 | design-system, ui-ux-specs, design-decisions-log |
+| **tech-architect** | Stack selection, architecture decisions | 6, 9 | technical-architecture, dev-conventions, integrations-doc |
+| **backend-developer** | Data model, API, server logic, migrations | 6-8 | data-model, api-reference, database-migrations-log |
+| **frontend-developer** | Components, pages, client architecture | 6-8 | frontend-architecture |
+| **devops** | Deploy, infrastructure, CI/CD, security | 6 | deploy-guide, services-vendors, security-privacy, infrastructure-plan |
+| **maintainer** | Document audits, changelog, known issues | 8 | known-issues, changelog |
+
+## 18 skills
+
+Skills are reference knowledge bases that agents read before working. They contain patterns, checklists, frameworks, and concrete examples.
+
+| Skill | Purpose |
+|-------|---------|
+| **project-context** | State machine rules, prerequisite checks, folder contract |
+| **document-templates** | Section structures for all 39 documents |
+| **document-lifecycle** | Metablock format, status transitions, versioning |
+| **cascade-logic** | Full dependency graph, fill order, cascade update rules |
+| **question-strategy** | How agents ask questions: max count, format, closed vs open |
+| **web-research** | Search strategy, source evaluation, output format |
+| **market-analysis** | TAM/SAM/SOM estimation (top-down + bottom-up) |
+| **competitor-analysis** | Identification, feature matrix, SWOT, positioning map |
+| **pricing-patterns** | Freemium, per-seat, usage-based, hybrid models |
+| **landing-page-patterns** | Hero, social proof, FAQ, CTA formulas (PAS, AIDA, FAB) |
+| **saas-marketing-channels** | Channel catalog, budget allocation by stage |
+| **design-system-patterns** | Color system, typography (1.25 ratio), spacing (4px grid), shadows, components |
+| **user-flow-patterns** | Signup, onboarding, core loop, billing, settings |
+| **frontend-architecture** | Next.js App Router, folder structure, SSR/SSG strategy |
+| **database-design** | PostgreSQL schema, multi-tenancy, RLS, migrations, indexing |
+| **api-design** | REST patterns, naming, errors, pagination, auth |
+| **infrastructure-patterns** | Vercel + Supabase stack, npm CI/CD, Docker, monitoring |
+| **security-checklist** | OWASP Top 10, auth, authorization, headers, secrets |
+
+## Typical full run
+
+Here's what a complete run looks like from start to finish:
+
+```bash
+# 1. Create project
+npx create-saas-project invoiceflow
+cd invoiceflow
+claude
+
+# 2. Research (10-15 min, web searches)
+> /research-idea "Invoice tracking tool for freelancers"
+> /review
+> /approve
+
+# 3. Idea + Validation (5-10 min, 6-8 questions)
+> /build-idea
+> /review           # check each of 6 docs, edit if needed
+> /approve
+
+# 4. Product definition (5-10 min, 4-6 questions)
+> /build-product
+> /review           # check PRD, flows, screens, copy, pricing
+> /approve
+
+# 5. Marketing (5-10 min, 3-5 questions, web research)
+> /build-marketing
+> /review           # check strategy, landing page, content plan, ads
+> /approve
+
+# 6. Design (5-10 min, 3-4 questions)
+> /build-design
+> /review           # check design system, UI specs, decision log
+> /approve
+
+# 7. Architecture (10-15 min, 3-5 questions)
+> /build-architecture
+> /review           # check all 10 technical docs
+> /approve
+
+# 8. Dev planning (5-10 min, no questions)
+> /plan-development
+> /review           # check task list, dependencies, ACs
+> /approve
+
+# 9. Development (hours/days depending on scope)
+> /dev              # one task at a time
+> /dev --auto       # or auto-mode for all tasks
+
+# 10. Post-launch
+> /log changelog "v1.0 launched"
+> /add-feature "Team collaboration"
+> /maintain
+> /update prd
+```
+
+## Requirements
+
+- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (CLI) — required
+- Node.js 18+
+- Python 3 (for `status.sh`)
+
+## Customization
+
+### Skip completed phases
+
+If you already have research or a PRD, fill the corresponding docs manually, update `project-state.json` statuses, and run `/approve` for each completed step.
+
+### Add an agent
+
+Create `.claude/agents/my-agent.md`:
+
+```markdown
+---
+name: my-agent
+description: What this agent does
+tools: Read, Write, Glob, Grep
+model: opus
+---
+
+# My Agent
+
+System prompt with role, skills to read, process, output format...
+```
+
+### Add a skill
+
+Create `.claude/skills/my-skill/SKILL.md`:
+
+```markdown
+---
+name: my-skill
+description: What this skill contains
+user-invocable: false
+---
+
+# My Skill
+
+Reference content...
+```
+
+### Add a command
+
+Create `.claude/commands/my-command.md`:
+
+```markdown
+---
+description: What this command does
+---
+
+# /my-command
+
+## Pre-flight Checks
+1. Read project-state.json
+2. Check prerequisites
+
+## Execution
+What to do, which agents to call
+
+## State Update
+Update state, log, output
+```
+
+## FAQ
+
+**Do I need Claude Code?**
+Yes. The framework is built specifically for Claude Code — agents, commands, and skills use its CLI interface.
+
+**Must I go through all phases?**
+No. Fill docs manually, update `project-state.json`, and `/approve` to skip to where you need.
+
+**Can I use this for an existing project?**
+Yes. Create the scaffold, move existing docs into `docs/`, update state, start from the current phase.
+
+**What does a full pipeline run cost?**
+Depends on idea complexity. From `/research-idea` to `/plan-development`: roughly $3-10 in API costs. The `/dev` phase varies widely depending on the number of tasks.
+
+**What tech stack does it default to?**
+The skills reference Next.js + Supabase + Vercel + Stripe as the default starter stack, but the tech-architect agent asks your preference and adapts.
+
+**What package manager?**
+npm. All CI/CD, Docker, and infrastructure patterns use `npm ci` / `npm run`.
+
+## License
+
+MIT
