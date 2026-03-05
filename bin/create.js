@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { execSync } = require('child_process');
 
 const projectName = process.argv[2];
 
@@ -20,6 +21,18 @@ if (fs.existsSync(targetDir)) {
 
 const templateDir = path.join(__dirname, '..', 'template');
 
+const BINARY_EXT = new Set([
+  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.svg',
+  '.woff', '.woff2', '.ttf', '.eot', '.otf',
+  '.zip', '.tar', '.gz', '.br',
+  '.pdf', '.mp4', '.webm', '.mp3', '.ogg',
+  '.wasm', '.node'
+]);
+
+function isBinary(filePath) {
+  return BINARY_EXT.has(path.extname(filePath).toLowerCase());
+}
+
 function copyRecursive(src, dest) {
   const stat = fs.statSync(src);
 
@@ -29,6 +42,8 @@ function copyRecursive(src, dest) {
     for (const entry of entries) {
       copyRecursive(path.join(src, entry), path.join(dest, entry));
     }
+  } else if (isBinary(src)) {
+    fs.copyFileSync(src, dest);
   } else {
     let content = fs.readFileSync(src, 'utf8');
     content = content.replace(/\{\{PROJECT_NAME\}\}/g, projectName);
@@ -41,24 +56,43 @@ console.log(`\n\x1b[36m◆ Creating SaaS project: ${projectName}\x1b[0m\n`);
 
 copyRecursive(templateDir, targetDir);
 
-// Make status.sh executable
-const statusPath = path.join(targetDir, 'status.sh');
-if (fs.existsSync(statusPath)) {
+// Make status.js executable (Unix only)
+const statusPath = path.join(targetDir, 'status.js');
+if (fs.existsSync(statusPath) && process.platform !== 'win32') {
   fs.chmodSync(statusPath, '755');
+}
+
+// Create research/archive/ directory
+const archiveDir = path.join(targetDir, 'research', 'archive');
+fs.mkdirSync(archiveDir, { recursive: true });
+fs.writeFileSync(path.join(archiveDir, '.gitkeep'), '');
+
+// Initialize git repository
+try {
+  execSync('git init', { cwd: targetDir, stdio: 'ignore' });
+  execSync('git add -A', { cwd: targetDir, stdio: 'ignore' });
+  execSync('git commit -m "Initial scaffold from create-saas-project"', {
+    cwd: targetDir,
+    stdio: 'ignore',
+    env: { ...process.env, GIT_AUTHOR_NAME: 'SaaS Engine', GIT_COMMITTER_NAME: 'SaaS Engine', GIT_AUTHOR_EMAIL: 'scaffold@saas-engine', GIT_COMMITTER_EMAIL: 'scaffold@saas-engine' }
+  });
+  console.log('\x1b[32m✓ Git repository initialized with initial commit\x1b[0m\n');
+} catch {
+  console.log('\x1b[33m⚠ Could not initialize git repository (git not found?)\x1b[0m\n');
 }
 
 console.log('\x1b[32m✓ Project created successfully!\x1b[0m\n');
 console.log('  Structure:');
-console.log('    .claude/agents/      — AI agents (fill with prompts)');
-console.log('    .claude/skills/      — AI skills (fill with instructions)');
-console.log('    .claude/commands/    — Slash commands for Claude Code');
-console.log('    docs/               — 37 document stubs ready to fill');
-console.log('    research/           — Raw research data');
-console.log('    src/                — Source code (after phase 6)');
+console.log('    .claude/agents/      — 10 AI agent system prompts');
+console.log('    .claude/commands/    — slash commands for Claude Code');
+console.log('    .claude/skills/      — 19 knowledge bases');
+console.log('    docs/               — 39 document templates');
+console.log('    research/           — raw research data');
+console.log('    src/                — source code (populated during /dev)');
 console.log('');
 console.log('  Next steps:');
 console.log(`    cd ${projectName}`);
-console.log('    ./status.sh');
+console.log('    node status.js');
 console.log('    claude');
-console.log('    > /research-idea');
+console.log('    > /research-idea "Your SaaS idea here"');
 console.log('');

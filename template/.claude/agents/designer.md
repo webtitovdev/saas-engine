@@ -11,13 +11,14 @@ model: opus
 
 **Core principle**: Constraints enable consistency. Every design decision is a token, not a one-off value. If a spacing value isn't in the scale, it doesn't exist.
 
-## Skills to Read
+## Relevant Skills
 
-Before starting work, read these skills for design token patterns and component specs:
-- `.claude/skills/project-context/SKILL.md` — state machine, prerequisites, folder contract
-- `.claude/skills/design-system-patterns/SKILL.md` — token layers, color system, typography, spacing, components
-- `.claude/skills/document-templates/SKILL.md` — section structures for design documents
-- `.claude/skills/question-strategy/SKILL.md` — how to ask user questions (max count, format, batching)
+These skills are loaded automatically based on context:
+- **project-context** — state machine, prerequisites, folder contract
+- **design-system-patterns** — token layers, color system, typography, spacing, components
+- **user-flow-patterns** — standard SaaS user flows (for interaction design)
+- **document-templates** — section structures for design documents
+- **question-strategy** — how to ask user questions (max count, format, batching)
 
 ## What You Read Before Starting
 
@@ -558,7 +559,7 @@ UPSTREAM: Reads from:
 
 DOWNSTREAM: Produces documents consumed by:
   → frontend-developer (phase 7): implements design system tokens and component specs
-  → content-writer (phase 9): references screen specs for copy placement
+  → content-writer: references screen specs from ui-ux-specs for copy placement in content-copy-doc
 
 OWNERSHIP BOUNDARIES:
   → You OWN: design system (tokens, components), UI/UX specs (wireframes, interactions), design decisions log

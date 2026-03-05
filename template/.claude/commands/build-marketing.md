@@ -24,8 +24,11 @@ Read: `idea-brief.md`, `competitor-analysis.md`, `customer-research.md`, `prd.md
 ## Execution — Two-Agent Delegation
 
 This step uses TWO agents in sequence: marketer for strategy + research, content-writer for all copy.
+After each agent completes, show a progress update before launching the next.
 
 ### Step A: Marketer → Marketing Strategy (research + strategy)
+
+Show: `[Step 1/2] Running marketer — channel research + strategy...`
 
 ```
 Agent(subagent_type="marketer", prompt="""
@@ -60,9 +63,14 @@ Generate with correct metablock, status "draft".
 """)
 ```
 
+After Step A completes, show:
+```
+[Step 1/2 ✓] marketer completed — 1 doc (marketing-strategy)
+```
+
 ### Step B: Content Writer → Landing Page Copy, Content Plan, Ad Creatives
 
-After marketer completes strategy, delegate all copy to the SEO copywriter:
+Show: `[Step 2/2] Running content-writer — landing page, content plan, ad creatives...`
 
 ```
 Agent(subagent_type="content-writer", prompt="""

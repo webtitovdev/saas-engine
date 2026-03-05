@@ -81,7 +81,7 @@ Tier 4 (avoid):
 
 Save research results to `research/` folder as markdown files.
 
-File naming: `research/{topic}-{date}.md`
+File naming: `research/{type}-raw.md` (e.g., competitors-raw.md, market-raw.md, audience-raw.md, pricing-raw.md)
 
 File structure:
 ```markdown

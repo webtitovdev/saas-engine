@@ -84,7 +84,7 @@ If type doesn't match any — show the table and ask user to pick.
 
 ## Execution
 
-1. Read the target document.
+1. Read the target document. If the file does not exist, create it with a minimal metablock (document name, phase, type: log, status: draft, created_by from cascade-logic ownership table) and then proceed.
 2. Parse the user's message to fill the template.
 3. If the message is brief, expand it into the format intelligently — don't ask for every field.
 4. Append the new entry at the TOP of the document's entries section (newest first).

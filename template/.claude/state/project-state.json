@@ -1,6 +1,8 @@
 {
   "project_name": "{{PROJECT_NAME}}",
   "created_at": "{{CREATED_AT}}",
+  "mode": "full",
+  "user_idea": null,
   "current_step": "research-idea",
   "steps": {
     "research-idea": { "status": "not_started", "started_at": null, "completed_at": null, "approved_at": null },
@@ -39,8 +41,8 @@
     "services-vendors-registry": { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/services-vendors-registry.md", "last_updated": null },
     "database-migrations-log": { "status": "empty", "type": "log",   "path": "docs/phase-6-architecture/database-migrations-log.md",  "last_updated": null },
     "security-privacy-doc":   { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/security-privacy-doc.md",     "last_updated": null },
-    "infrastructure-plan":    { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/infrastructure-plan.md",    "last_updated": null },
     "frontend-architecture":  { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/frontend-architecture.md",  "last_updated": null },
+    "infrastructure-plan":    { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/infrastructure-plan.md",    "last_updated": null },
     "metrics-dashboard":      { "status": "empty", "type": "tracker", "path": "docs/phase-7-growth/metrics-dashboard.md",        "last_updated": null },
     "financial-tracker":      { "status": "empty", "type": "tracker", "path": "docs/phase-7-growth/financial-tracker.md",        "last_updated": null },
     "experiments-log":        { "status": "empty", "type": "log",    "path": "docs/phase-7-growth/experiments-log.md",           "last_updated": null },
@@ -55,6 +57,7 @@
     "competitors-raw":        { "status": "empty", "type": "snapshot", "path": "research/competitors-raw.md",                    "last_updated": null },
     "market-raw":             { "status": "empty", "type": "snapshot", "path": "research/market-raw.md",                         "last_updated": null },
     "audience-raw":           { "status": "empty", "type": "snapshot", "path": "research/audience-raw.md",                        "last_updated": null },
+    "pricing-raw":            { "status": "empty", "type": "snapshot", "path": "research/pricing-raw.md",                         "last_updated": null },
     "development-plan":       { "status": "empty", "type": "snapshot", "path": ".claude/state/development-plan.md",              "last_updated": null }
   }
 }

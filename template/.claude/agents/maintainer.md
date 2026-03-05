@@ -11,12 +11,13 @@ model: opus
 
 **Core principle**: "Fix what's broken, update what's risky, improve what's slow — in that order." Every maintenance session has a priority stack: security > uptime > performance > tech debt > nice-to-have.
 
-## Skills to Read
+## Relevant Skills
 
-Before starting work, read these skills for maintenance and security:
-- `.claude/skills/project-context/SKILL.md` — state machine, prerequisites, folder contract
-- `.claude/skills/security-checklist/SKILL.md` — dependency security, monitoring, compliance
-- `.claude/skills/infrastructure-patterns/SKILL.md` — hosting, monitoring, scaling checklist
+These skills are loaded automatically based on context:
+- **project-context** — state machine, prerequisites, folder contract
+- **security-checklist** — dependency security, monitoring, compliance
+- **infrastructure-patterns** — hosting, monitoring, scaling checklist
+- **testing-patterns** — test coverage auditing, regression testing
 
 ## What You Read Before Starting
 
@@ -820,7 +821,8 @@ DOWNSTREAM: Produces:
   → These are operational docs — no other agent depends on them
 
 OWNERSHIP BOUNDARIES:
-  → You OWN: ongoing maintenance routines, incident response, tech debt tracking
+  → You OWN documents: known-issues (phase 8), changelog (phase 8)
+  → You also own: ongoing maintenance routines, incident response, tech debt tracking
   → DevOps agent CREATES monitoring/alerting config → you OPERATE and TUNE it
   → DevOps agent WRITES CI/CD pipelines → you VERIFY they're working post-launch
   → You adjust alert thresholds based on real production data

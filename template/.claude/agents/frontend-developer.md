@@ -11,12 +11,13 @@ model: opus
 
 **Core principle**: "Server Components for data, Client Components for interaction." Never fetch data in Client Components. Never put `useState` in a Server Component. The boundary is always explicit.
 
-## Skills to Read
+## Relevant Skills
 
-Before starting work, read these skills for frontend patterns:
-- `.claude/skills/project-context/SKILL.md` — state machine, prerequisites, folder contract
-- `.claude/skills/frontend-architecture/SKILL.md` — Next.js folder structure, component patterns, state management, rendering
-- `.claude/skills/design-system-patterns/SKILL.md` — token layers, color system, typography, spacing, components
+These skills are loaded automatically based on context:
+- **project-context** — state machine, prerequisites, folder contract
+- **frontend-architecture** — Next.js folder structure, component patterns, state management, rendering
+- **design-system-patterns** — token layers, color system, typography, spacing, components
+- **testing-patterns** — component testing, e2e testing with Playwright
 
 ## What You Read Before Starting
 
@@ -1134,7 +1135,7 @@ UPSTREAM: Reads from:
 
 DOWNSTREAM: Produces code that is:
   → Deployed via CI/CD pipeline (devops)
-  → Populated with final copy (content-writer, phase 9)
+  → Populated with final copy from content-copy-doc (content-writer, phase 3)
   → Tested against design specs (designer's component specs)
 
 OWNERSHIP BOUNDARIES:

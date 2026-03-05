@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": {
+          "tool_name": "Write",
+          "file_paths": [".claude/state/project-state.json"]
+        },
+        "command": "node -e \"const fs=require('fs');const p=require('path');const d=new Date().toISOString();const logDir=p.join('.claude','state','logs');fs.mkdirSync(logDir,{recursive:true});fs.appendFileSync(p.join(logDir,'actions.log'),'['+d+'] [HOOK] project-state.json updated\\n');\" || true"
+      },
+      {
+        "matcher": {
+          "tool_name": "Write",
+          "file_paths": [".claude/state/logs/actions.log"]
+        },
+        "command": "node -e \"\" || true"
+      }
+    ]
+  }
+}

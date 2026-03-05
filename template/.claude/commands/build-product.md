@@ -8,7 +8,7 @@ description: Fill 5 product documents for phase 3 (PRD, User Flows, Pages Map, C
 
 1. Read `.claude/state/project-state.json`.
 2. Verify `current_step` is `"build-product"`.
-3. Verify `steps.build-idea.status` is `"approved"`. If not — stop with guidance.
+3. Verify `steps.build-idea.status` is `"approved"` or `"skipped"`. If not — stop with guidance.
 4. Verify Phase 1-2 documents exist and have `status ≥ "draft"`.
 
 ## Mark Step In Progress
@@ -31,8 +31,11 @@ Read and hold in context:
 ## Execution — Two-Agent Delegation
 
 This step uses TWO agents in sequence: product-architect for structure, content-writer for all client-facing copy.
+After each agent completes, show a progress update before launching the next.
 
 ### Step A: Product Architect → PRD, User Flows, Pages Map, Pricing
+
+Show: `[Step 1/2] Running product-architect — PRD, flows, screens, pricing...`
 
 ```
 Agent(subagent_type="product-architect", prompt="""
@@ -81,9 +84,14 @@ Ruthlessly cut MVP scope — smallest product that delivers core value.
 """)
 ```
 
+After Step A completes, show:
+```
+[Step 1/2 ✓] product-architect completed — 4 docs (prd, user-flows, pages-screens-map, pricing-business-rules)
+```
+
 ### Step B: Content Writer → Content & Copy Doc
 
-After product-architect completes, delegate copy writing to the SEO copywriter:
+Show: `[Step 2/2] Running content-writer — content copy for all screens...`
 
 ```
 Agent(subagent_type="content-writer", prompt="""

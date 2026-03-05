@@ -113,7 +113,7 @@ This skill is a reference index — agents read it to know what sections to incl
 - Features Section — 3-4 features with descriptions
 - Social Proof — testimonials, logos, metrics (real or planned)
 - Pricing Section — plans display
-- FAQ Section — 5-8 common questions
+- FAQ Section — 5-7 common questions
 - Final CTA — closing argument and action
 
 **content-plan** (snapshot)

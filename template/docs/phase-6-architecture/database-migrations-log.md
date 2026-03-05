@@ -3,7 +3,7 @@ document: database-migrations-log
 phase: 6-architecture
 type: log
 status: empty
-created_by: devops
+created_by: backend-developer
 depends_on: [data-model]
 feeds_into: []
 ---

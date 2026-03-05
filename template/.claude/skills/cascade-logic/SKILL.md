@@ -6,7 +6,7 @@ user-invocable: false
 
 # Cascade Logic
 
-The project's 39 documents form a Directed Acyclic Graph (DAG).
+The project's 39 document templates (plus 4 special files: 3 research files and development-plan, totaling 43 tracked in state) form a Directed Acyclic Graph (DAG).
 Every document has upstream dependencies (what it reads) and downstream dependents (what reads it).
 This skill defines the exact graph so agents know what order to fill docs and what to update when things change.
 
@@ -240,7 +240,7 @@ marketing-strategy      │ prd, customer-research, competitor-analysis
 landing-page-copy       │ marketing-strategy, prd, content-copy-doc
 content-plan            │ marketing-strategy, customer-research
 ad-creatives-brief      │ marketing-strategy, landing-page-copy, customer-research
-design-system           │ prd, pages-screens-map, landing-page-copy
+design-system           │ prd, pages-screens-map, landing-page-copy (solo mode: without landing-page-copy)
 ui-ux-specs             │ design-system, pages-screens-map, user-flows, content-copy-doc
 design-decisions-log    │ (standalone log)
 technical-architecture  │ prd, user-flows, pages-screens-map, design-system
@@ -249,7 +249,7 @@ data-model              │ technical-architecture, prd, user-flows
 api-reference           │ technical-architecture, data-model, user-flows
 dev-conventions         │ technical-architecture
 deploy-guide            │ technical-architecture, services-vendors-registry
-services-vendors-reg.   │ technical-architecture
+services-vendors-registry   │ technical-architecture
 infrastructure-plan     │ technical-architecture, services-vendors-registry
 database-migrations-log │ data-model
 security-privacy-doc    │ technical-architecture, data-model
@@ -265,6 +265,10 @@ roadmap                 │ prd, user-feedback-tracker, metrics-dashboard
 new-feature-prd         │ roadmap, user-feedback-tracker, prd
 integrations-doc        │ technical-architecture, api-reference, roadmap
 ```
+
+Note: Research files (competitors-raw, market-raw, audience-raw, pricing-raw) and development-plan
+are tracked in project-state.json but are not part of the 39-document DAG above.
+They have no depends_on/feeds_into relationships — they are raw input files.
 
 ## Document Ownership
 
@@ -297,7 +301,7 @@ data-model              │ backend-developer
 api-reference           │ backend-developer
 dev-conventions         │ tech-architect
 deploy-guide            │ devops
-services-vendors-reg.   │ devops
+services-vendors-registry   │ devops
 database-migrations-log │ backend-developer
 security-privacy-doc    │ devops
 infrastructure-plan     │ devops
@@ -314,6 +318,36 @@ new-feature-prd         │ product-architect
 integrations-doc        │ tech-architect
 ```
 
+## Solo Mode Dependencies
+
+In solo mode (`mode: "solo"` in project-state.json), the following documents do NOT exist and must be excluded from dependency checks:
+
+**Skipped documents** (belong to skipped steps):
+- Phase 1: `competitor-analysis`, `ip-registry` (do not exist in solo mode)
+- Note: `idea-brief` DOES exist in solo mode — created by `/quick-start` with status "approved". Always read it for context.
+- Phase 2: `market-research`, `customer-research`, `validation-verdict`
+- Phase 4: `marketing-strategy`, `landing-page-copy`, `content-plan`, `ad-creatives-brief`
+
+**Affected dependencies in solo mode:**
+```
+prd                     │ (no upstream — built from user description via /quick-start)
+pricing-business-rules  │ prd (without market-research, competitor-analysis)
+design-system           │ prd, pages-screens-map (without landing-page-copy)
+growth-playbook         │ prd (without marketing-strategy)
+```
+
+Rule: when checking dependencies, if a dependency document belongs to a skipped step, skip that dependency. Do NOT fail or warn — it is expected.
+
+## Feature Cascade
+
+When `/feature` updates documents as part of a feature addition:
+1. Feature spec is added to `new-feature-prd.md`
+2. Affected documents are identified (which docs need changes for this feature)
+3. Each affected document is updated via `/update` — standard cascade-logic applies
+4. New development tasks are appended to `development-plan.md`
+
+The cascade from `/feature` uses the same rules as `/update` — no special logic needed.
+
 ## Anti-Patterns
 
 ```
@@ -323,4 +357,5 @@ integrations-doc        │ tech-architect
 ❌ Filling phase-7+ docs during the main build pipeline — they are post-launch living docs
 ❌ Delegating document edits to the wrong agent — always check the ownership table above
 ❌ Changing the dependency graph without updating this skill — this is the single source of truth
+❌ Checking dependencies for skipped-step documents in solo mode — they don't exist, skip them
 ```

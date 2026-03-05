@@ -3,7 +3,7 @@ document: user-facing-docs-faq
 phase: 8-support
 type: snapshot
 status: empty
-created_by: product-architect
+created_by: content-writer
 depends_on: [prd, user-flows, content-copy-doc, security-privacy-doc]
 feeds_into: []
 ---

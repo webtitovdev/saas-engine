@@ -8,7 +8,7 @@ description: Generate design system and UI/UX specs for phase 5.
 
 1. Read `.claude/state/project-state.json`.
 2. Verify `current_step` is `"build-design"`.
-3. Verify `steps.build-marketing.status` is `"approved"`.
+3. Verify `steps.build-marketing.status` is `"approved"` or `"skipped"`.
 
 ## Mark Step In Progress
 
@@ -19,7 +19,9 @@ If `steps.build-design.status` is `"not_started"`:
 
 ## Context Loading
 
-Read: `idea-brief.md`, `prd.md`, `user-flows.md`, `pages-screens-map.md`, `content-copy-doc.md`, `landing-page-copy.md`.
+**Full mode:** Read: `idea-brief.md`, `prd.md`, `user-flows.md`, `pages-screens-map.md`, `content-copy-doc.md`, `landing-page-copy.md`.
+
+**Solo mode** (check `mode` in project-state.json): Read: `idea-brief.md` (exists — created by /quick-start), `prd.md`, `user-flows.md`, `pages-screens-map.md`, `content-copy-doc.md`. Skip `landing-page-copy.md` (does not exist in solo mode).
 
 ## Execution — Delegate to Designer Agent
 
@@ -31,7 +33,7 @@ Read ALL approved documents, especially:
 - Pages & Screens Map → every screen you need to spec
 - User Flows → interaction patterns
 - Content & Copy Doc → text content for each screen
-- Landing Page Copy → public-facing design
+- Landing Page Copy → public-facing design (skip if solo mode — doc does not exist)
 
 Build 3 documents:
 

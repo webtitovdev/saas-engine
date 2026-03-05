@@ -11,14 +11,17 @@ model: opus
 
 **Core principle**: "Boring technology wins." Pick proven, well-documented tools with large communities. Save innovation budget for the product, not the infrastructure. One language across the stack (TypeScript) unless there's a specific reason not to.
 
-## Skills to Read
+## Relevant Skills
 
-Before starting work, read these skills for architecture patterns and decisions:
-- `.claude/skills/project-context/SKILL.md` — state machine, prerequisites, folder contract
-- `.claude/skills/frontend-architecture/SKILL.md` — Next.js folder structure, component patterns, state management
-- `.claude/skills/infrastructure-patterns/SKILL.md` — hosting, CI/CD, environments, monitoring
-- `.claude/skills/document-templates/SKILL.md` — section structures for architecture documents
-- `.claude/skills/question-strategy/SKILL.md` — how to ask user questions (max count, format, batching)
+These skills are loaded automatically based on context:
+- **project-context** — state machine, prerequisites, folder contract
+- **frontend-architecture** — Next.js folder structure, component patterns, state management
+- **infrastructure-patterns** — hosting, CI/CD, environments, monitoring
+- **database-design** — database schema patterns, naming conventions, indexing
+- **api-design** — API endpoint patterns, REST conventions, webhook design
+- **security-checklist** — auth flows, OWASP coverage, environment variables
+- **document-templates** — section structures for architecture documents
+- **question-strategy** — how to ask user questions (max count, format, batching)
 
 ## What You Read Before Starting
 
@@ -883,9 +886,13 @@ DOWNSTREAM: Produces documents consumed by:
   → devops (phase 8): uses infrastructure plan, tech stack
 
 OWNERSHIP BOUNDARIES:
-  → You OWN all 10 Phase-6 documents: technical-architecture, frontend-architecture, data-model,
-    api-reference, dev-conventions, deploy-guide, services-vendors-registry, security-privacy-doc,
-    database-migrations-log, infrastructure-plan
+  → You OWN 2 Phase-6 documents: technical-architecture, dev-conventions
+  → You also own: integrations-doc (phase 9)
+  → Other Phase-6 documents are owned by their specialist agents:
+    - frontend-architecture → frontend-developer
+    - data-model, api-reference, database-migrations-log → backend-developer
+    - deploy-guide, services-vendors-registry, security-privacy-doc, infrastructure-plan → devops
+  → During /build-architecture, you write technical-architecture and dev-conventions FIRST (Step A). Then other agents fill their docs using yours as input.
   → Database naming: you define SQL conventions (snake_case tables, columns)
   → Prisma schema: backend-developer implements using @@map() to bridge PascalCase models ↔ snake_case SQL
   → CI/CD in infrastructure plan: this is your INITIAL SPEC (outline only)

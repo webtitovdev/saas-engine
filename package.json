@@ -5,6 +5,14 @@
   "bin": {
     "create-saas-project": "./bin/create.js"
   },
+  "files": [
+    "bin/",
+    "template/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "keywords": ["saas", "claude-code", "scaffold", "micro-saas", "ai"],
   "license": "MIT"
 }

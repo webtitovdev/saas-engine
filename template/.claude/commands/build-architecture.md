@@ -8,7 +8,7 @@ description: Generate technical architecture, data model, API, deploy docs for p
 
 1. Read `.claude/state/project-state.json`.
 2. Verify `current_step` is `"build-architecture"`.
-3. Verify `steps.build-design.status` is `"approved"`.
+3. Verify `steps.build-design.status` is `"approved"` or `"skipped"`.
 
 ## Mark Step In Progress
 
@@ -24,8 +24,11 @@ Read: `prd.md`, `user-flows.md`, `pages-screens-map.md`, `pricing-business-rules
 ## Execution — Multi-Agent Delegation
 
 This step uses FOUR agents in sequence because documents span different domains.
+After each agent completes, show a progress update before launching the next.
 
 ### Step A: Tech Architect → technical-architecture + dev-conventions
+
+Show: `[Step 1/4] Running tech-architect — stack decisions + dev conventions...`
 
 ```
 Agent(subagent_type="tech-architect", prompt="""
@@ -55,9 +58,14 @@ Ask user 3-5 questions:
 """)
 ```
 
+After Step A completes, show:
+```
+[Step 1/4 ✓] tech-architect completed — 2 docs (technical-architecture, dev-conventions)
+```
+
 ### Step B: Frontend Developer → frontend-architecture
 
-After tech-architect sets the stack, delegate frontend architecture planning:
+Show: `[Step 2/4] Running frontend-developer — frontend architecture...`
 
 ```
 Agent(subagent_type="frontend-developer", prompt="""
@@ -89,7 +97,14 @@ No questions needed — derive everything from technical-architecture and design
 """)
 ```
 
+After Step B completes, show:
+```
+[Step 2/4 ✓] frontend-developer completed — 1 doc (frontend-architecture)
+```
+
 ### Step C: Backend Developer → data-model + api-reference
+
+Show: `[Step 3/4] Running backend-developer — data model + API reference...`
 
 ```
 Agent(subagent_type="backend-developer", prompt="""
@@ -115,7 +130,14 @@ No questions needed — all decisions come from approved docs and tech-architect
 """)
 ```
 
+After Step C completes, show:
+```
+[Step 3/4 ✓] backend-developer completed — 2 docs (data-model, api-reference)
+```
+
 ### Step D: DevOps → remaining 5 documents
+
+Show: `[Step 4/4] Running devops — deploy, infra, security docs...`
 
 ```
 Agent(subagent_type="devops", prompt="""

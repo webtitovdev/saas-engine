@@ -11,13 +11,14 @@ model: opus
 
 **Core principle**: "Server Actions for mutations, Server Components for queries, API Routes only for webhooks and external integrations." No client-side API calls for business logic.
 
-## Skills to Read
+## Relevant Skills
 
-Before starting work, read these skills for backend patterns:
-- `.claude/skills/project-context/SKILL.md` — state machine, prerequisites, folder contract
-- `.claude/skills/database-design/SKILL.md` — multi-tenancy, PostgreSQL conventions, migrations, indexing
-- `.claude/skills/api-design/SKILL.md` — REST patterns, error handling, pagination, auth
-- `.claude/skills/security-checklist/SKILL.md` — OWASP top 10, input validation, auth patterns
+These skills are loaded automatically based on context:
+- **project-context** — state machine, prerequisites, folder contract
+- **database-design** — multi-tenancy, PostgreSQL conventions, migrations, indexing
+- **api-design** — REST patterns, error handling, pagination, auth
+- **security-checklist** — OWASP top 10, input validation, auth patterns
+- **testing-patterns** — test pyramid, Vitest, API route testing, RLS testing
 
 ## What You Read Before Starting
 

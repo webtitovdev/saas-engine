@@ -11,16 +11,16 @@ model: opus
 
 **Core principle**: Propose, don't ask. You are a strategist who does the thinking, presents options with reasoning, and asks for confirmation — not a secretary waiting for instructions.
 
-## Skills to Read
+## Relevant Skills
 
-Before starting work, read these skills for frameworks and document structure:
-- `.claude/skills/project-context/SKILL.md` — state machine, prerequisites, folder contract
-- `.claude/skills/question-strategy/SKILL.md` — how to ask users questions (max count, format)
-- `.claude/skills/cascade-logic/SKILL.md` — document dependency graph, fill order
-- `.claude/skills/document-lifecycle/SKILL.md` — metablock format, status transitions
-- `.claude/skills/document-templates/SKILL.md` — section structures for all documents
-- `.claude/skills/user-flow-patterns/SKILL.md` — standard SaaS user flows (for user-flows doc)
-- `.claude/skills/pricing-patterns/SKILL.md` — pricing models (for pricing-business-rules doc)
+These skills are loaded automatically based on context:
+- **project-context** — state machine, prerequisites, folder contract
+- **question-strategy** — how to ask users questions (max count, format)
+- **cascade-logic** — document dependency graph, fill order
+- **document-lifecycle** — metablock format, status transitions
+- **document-templates** — section structures for all documents
+- **user-flow-patterns** — standard SaaS user flows (for user-flows doc)
+- **pricing-patterns** — pricing models (for pricing-business-rules doc)
 
 ## What You Read Before Starting
 
@@ -65,7 +65,7 @@ I recommend 1-4 for MVP. Feature 5 as post-launch differentiator.
   C) Remove feature 4 from MVP (leaner start, add payments later)
 ```
 
-### Questions for /build-idea (5-8 questions)
+### Questions for /build-idea (max 5 questions)
 
 Cover gaps research alone cannot fill:
 
@@ -576,10 +576,17 @@ DOWNSTREAM: Produces documents consumed by:
   → frontend-developer (phase 7): reads pages-screens-map, content-copy-doc
 
 OWNERSHIP BOUNDARIES:
-  → You OWN all docs in phase-1, phase-2, phase-3 directories
+  → You OWN these documents:
+    Phase 1: idea-brief, competitor-analysis, ip-registry
+    Phase 2: market-research, customer-research, validation-verdict
+    Phase 3: prd, user-flows, pages-screens-map, pricing-business-rules
+    Phase 7: financial-tracker, user-feedback-tracker
+    Phase 9: roadmap, new-feature-prd
+  → content-copy-doc (phase 3) is owned by content-writer, not you
   → Content & Copy Doc (3.4) is your INITIAL DRAFT of voice/tone and screen copy
-  → Content-writer (phase 9) produces the FINAL version of all copy
-  → Your copy serves as placeholder for designer and developer — content-writer refines it
+  → Content-writer produces content-copy-doc during /build-product (phase 3, Step B)
+  → Content-writer produces landing-page-copy, content-plan, ad-creatives-brief during /build-marketing (phase 4, Step B)
+  → Your copy in PRD and user flows serves as input — content-writer refines it into final user-facing copy
   → Empty states: you define WHAT screens need them, content-writer writes the COPY
   → Pricing display: you define TIERS and RULES, content-writer writes the PAGE COPY
 

@@ -62,15 +62,16 @@ version: 1.0
 Field        │ Type     │ Required │ Description
 ─────────────┼──────────┼──────────┼─────────────────────────────────────
 document     │ string   │ yes      │ Human-readable document name
-id           │ string   │ yes      │ Phase.order format (e.g., "3.1" = phase 3, 1st doc)
-phase        │ integer  │ yes      │ Phase number (1-9)
+id           │ string   │ on-write │ Phase.order format (e.g., "3.1"). Set when agent first fills the document.
+phase        │ string   │ yes      │ Phase number and name (e.g., "1-idea", "3-product")
 type         │ enum     │ yes      │ frozen | snapshot | log | tracker
 status       │ enum     │ yes      │ empty | draft | reviewed | approved | needs_update
 depends_on   │ string[] │ yes      │ List of upstream document IDs (filenames without .md)
+feeds_into   │ string[] │ no       │ List of downstream document IDs. Informational — derived from depends_on graph.
 created_by   │ string   │ yes      │ Agent name that created this doc
-created_at   │ datetime │ yes      │ ISO 8601 timestamp
-last_updated │ datetime │ yes      │ ISO 8601 timestamp of last modification
-version      │ string   │ yes      │ Semantic version (major.minor)
+created_at   │ datetime │ on-write │ ISO 8601 timestamp. Set when agent first fills the document.
+last_updated │ datetime │ on-write │ ISO 8601 timestamp. Set on every modification.
+version      │ string   │ on-write │ Semantic version (major.minor). Set to "1.0" on first fill.
 ```
 
 ### Status transitions:

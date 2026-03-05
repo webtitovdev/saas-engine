@@ -3,7 +3,7 @@ document: metrics-dashboard
 phase: 7-growth
 type: tracker
 status: empty
-created_by: product-architect
+created_by: marketer
 depends_on: [growth-playbook, prd]
 feeds_into: [roadmap]
 ---

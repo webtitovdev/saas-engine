@@ -62,7 +62,7 @@ Structure for the new feature entry:
 ## Feature: {Feature Name}
 
 Added: {date}
-Status: proposed
+Status: planned
 Priority: {P1/P2/P3 — assess based on user value and effort}
 Requested by: user
 
@@ -91,8 +91,8 @@ How should it work? Key behaviors and rules.
 ### Implementation Tasks
 | ID | Task | Agent | Depends On | AC |
 |----|------|-------|------------|-----|
-| NF-{N}-001 | ... | ... | ... | ... |
-| NF-{N}-002 | ... | ... | ... | ... |
+| FT-{N}-001 | ... | ... | ... | ... |
+| FT-{N}-002 | ... | ... | ... | ... |
 
 ### Effort Estimate
 - Backend: {S/M/L}
@@ -111,9 +111,9 @@ Generate the feature entry and propose implementation tasks.
 
 ## Post-Execution
 
-1. If `development-plan.md` exists and dev phase is active:
-   - Ask user: "Add {N} tasks to the development plan? (Y/N)"
-   - If yes: append the new tasks to the plan with status `"pending"`.
+1. Check if `.claude/state/development-plan.md` exists:
+   - If NOT exists: save tasks to the feature entry in new-feature-prd.md only. Tell user: "Development plan not yet created. Tasks will be added when you run /plan-development."
+   - If exists and dev phase is active: Ask user: "Add {N} tasks to the development plan? (Y/N)". If yes: append the new tasks to the plan with status `"pending"`.
 
 2. Update `project-state.json`:
    - Set `documents.new-feature-prd.status` = `"draft"` (or keep as `"draft"` if already set).

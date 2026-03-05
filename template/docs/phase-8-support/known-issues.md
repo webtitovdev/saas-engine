@@ -3,7 +3,7 @@ document: known-issues
 phase: 8-support
 type: log
 status: empty
-created_by: backend-developer
+created_by: maintainer
 depends_on: []
 feeds_into: []
 ---

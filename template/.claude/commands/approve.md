@@ -62,6 +62,7 @@ For each document in this step:
    research-idea → build-idea → build-product → build-marketing
    → build-design → build-architecture → plan-development → dev
    ```
+   **Solo mode**: Skip over any steps with status `"skipped"`. For example, after approving `build-product` in solo mode, the next step is `build-design` (not `build-marketing`, which is skipped).
 4. If current step is `dev` (last step in chain):
    - Set `steps.dev.status` = `"approved"`
    - Set `steps.dev.approved_at` = ISO timestamp

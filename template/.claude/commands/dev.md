@@ -1,6 +1,6 @@
 ---
-description: Execute next pending development task from the plan. Pass task ID to run specific task.
-argument-hint: "[task_id e.g. B-003] [--auto]"
+description: Execute next pending development task from the plan. Pass task ID to run specific task, or use --phase to work phase by phase.
+argument-hint: "[task_id e.g. B-003] [--phase setup|database|backend|frontend|content|launch] [--auto] [--parallel]"
 ---
 
 # /dev $ARGUMENTS
@@ -9,7 +9,7 @@ argument-hint: "[task_id e.g. B-003] [--auto]"
 
 1. Read `.claude/state/project-state.json`.
 2. Verify `current_step` is `"dev"`.
-3. Verify `steps.plan-development.status` is `"approved"`.
+3. Verify `steps.plan-development.status` is `"approved"` or `"skipped"`.
 4. Read `.claude/state/development-plan.md` — the full task list.
 
 ## Mark Step In Progress
@@ -21,17 +21,59 @@ On the first `/dev` invocation, if `steps.dev.status` is `"not_started"`:
 
 If `steps.dev.status` is already `"in_progress"`, skip this section.
 
+## Phase Mode
+
+**If `$ARGUMENTS` contains `--phase <name>`**:
+
+Map the phase name to plan sections:
+```
+setup    → Phase 1: Setup & Infrastructure
+database → Phase 2: Database
+backend  → Phase 3: Backend
+frontend → Phase 4: Frontend
+content  → Phase 5: Content & Polish
+launch   → Phase 6: Integration & Launch
+```
+
+Restrict task selection to ONLY tasks in the specified phase section.
+
+Before starting, show phase summary:
+```
+[Phase: {name}]
+Goal: {goal from plan section header}
+Tasks: {done}/{total} ({percent}%)
+
+Pending tasks:
+  {ID}: {description} (depends on: {deps})
+  ...
+
+Starting phase. Press Enter to continue.
+```
+
+When the LAST task in a phase completes, show phase completion:
+```
+[Phase: {name} done]
+Goal achieved: {done when text from plan}
+
+  {N} tasks completed
+  {list of tasks with checkmarks}
+
+Next phase: {next phase name}
+Run /dev --phase {next} to continue.
+```
+
 ## Task Selection
 
-**If `$ARGUMENTS` contains a task ID** (e.g. `B-003`):
-- Find that specific task in the plan.
+**If `$ARGUMENTS` contains a task ID** (e.g. `B-003` or `FT-1-003`):
+- Find that specific task in the plan (search all sections including Feature sections).
 - If not found — stop: "Task {id} not found in development plan."
 - If status is not `"pending"` — stop: "Task {id} is already {status}."
 - Check all tasks in its `Depends On` column have status `"done"`. If not — stop: "Task {id} is blocked by: {blocked_ids}."
 
-**If `$ARGUMENTS` is empty**:
-- Scan the task table top to bottom.
+**If `$ARGUMENTS` is empty** (or only contains flags like --auto):
+- Scan the task table top to bottom (across all phases).
 - Find the FIRST task where `status = "pending"` AND all dependencies have `status = "done"`.
+- If `--phase` is active, restrict to that phase only.
 - If no task is available — check if all tasks are done. If yes: congratulate user, suggest next steps. If no: tell user which tasks are blocked and why.
 
 ## Display Task Before Execution
@@ -76,7 +118,7 @@ Data model: Read docs/phase-6-architecture/data-model.md if this task involves D
 API spec: Read docs/phase-6-architecture/api-reference.md if this task involves endpoints.
 Design: Read docs/phase-5-design/design-system.md if this task involves UI.
 Copy: Read docs/phase-3-product/content-copy-doc.md if this task involves user-facing text.
-Landing: Read docs/phase-4-marketing/landing-page-copy.md if this task involves the landing page.
+Landing: Read docs/phase-4-marketing/landing-page-copy.md if this task involves the landing page (skip in solo mode — use content-copy-doc instead).
 PRD: Read docs/phase-3-product/prd.md for feature requirements.
 User flows: Read docs/phase-3-product/user-flows.md if implementing a flow.
 Pages map: Read docs/phase-3-product/pages-screens-map.md if building a screen.
@@ -152,6 +194,7 @@ Acceptance criteria:
   ✓ Table exists with correct columns
   ✓ Index on email (unique)
 
+Phase: {current phase name} — {phase_done}/{phase_total} tasks
 Progress: {done}/{total} tasks ({percent}%)
 ━━━━━━━━━━━━━━━━━━━━ {percent}%
 
@@ -166,3 +209,67 @@ If user runs `/dev --auto` or the plan has `auto_mode: true`:
 - After each task, immediately pick the next pending task
 - Continue until: error, all tasks done, or user interrupts (Ctrl+C)
 - Log each task completion but only show summary at the end
+
+## Parallel Mode
+
+If user runs `/dev --parallel`:
+
+### Task Selection for Parallel Execution
+
+1. Scan all `pending` tasks whose dependencies are all `done`.
+2. Group eligible tasks by category (SETUP, DATABASE, BACKEND-API, AUTH, FRONTEND-SHELL, etc.).
+3. Select up to 3 tasks for parallel execution with these safety rules:
+   - **Never parallelize tasks from the SAME category** — they may edit the same files.
+   - **Safe parallel pairs**: BACKEND + FRONTEND, BACKEND + CONTENT, FRONTEND + CONTENT, DEPLOY + CONTENT.
+   - **Never parallel**: Two DATABASE tasks, two BACKEND-API tasks, two tasks that share dependencies.
+
+### Parallel Execution
+
+For each selected task, launch an agent with worktree isolation:
+
+```
+Agent(subagent_type="{agent}", isolation="worktree", run_in_background=true, prompt="...")
+```
+
+Show parallel progress:
+
+```
+[Parallel /dev] Running 3 tasks simultaneously:
+  ▸ B-005: Create billing API routes          (backend-developer)
+  ▸ F-003: Build dashboard layout             (frontend-developer)
+  ▸ C-001: Landing page HTML content          (content-writer)
+```
+
+### Handling Completion
+
+As each background agent completes:
+1. Show individual completion message with files created.
+2. Run post-execution validation for each.
+3. Update task status in `development-plan.md`.
+4. If a task fails, show error but don't block others.
+
+After all parallel tasks finish:
+
+```
+[Parallel /dev ✓] 3 tasks completed
+  ✓ B-005: Create billing API routes          — 3 files
+  ✓ F-003: Build dashboard layout             — 5 files
+  ✓ C-001: Landing page HTML content          — 2 files
+
+Progress: {done}/{total} tasks ({percent}%)
+━━━━━━━━━━━━━━━━━━━━ {percent}%
+
+Next eligible parallel batch: {list next 2-3 tasks}
+Run /dev --parallel to continue, or /dev for single-task mode.
+```
+
+### Conflict Resolution
+
+If worktree merges produce conflicts (both tasks edited the same file):
+1. Show which files conflict.
+2. Ask user: "Resolve manually (M) or keep task {X}'s version (X) or task {Y}'s version (Y)?"
+3. After resolution, commit the merge.
+
+### Combining Flags
+
+`/dev --parallel --auto` = parallel auto-mode. Continuously launches parallel batches until all tasks are done or an error occurs.

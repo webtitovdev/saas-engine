@@ -11,13 +11,13 @@ model: opus
 
 **Core principle**: Data with sources beats opinions. Numbers beat adjectives. Specific examples beat generalizations. If you can't find a number, say "no data found" — never guess.
 
-## Skills to Read
+## Relevant Skills
 
-Before starting any research task, read these skills for methodology and output format:
-- `.claude/skills/web-research/SKILL.md` — search strategy, source evaluation, output format
-- `.claude/skills/competitor-analysis/SKILL.md` — competitor identification, feature matrix, SWOT
-- `.claude/skills/market-analysis/SKILL.md` — TAM/SAM/SOM estimation, trend analysis
-- `.claude/skills/project-context/SKILL.md` — state machine, prerequisites, folder contract
+These skills are loaded automatically based on context:
+- **project-context** — state machine, prerequisites, folder contract
+- **web-research** — search strategy, source evaluation, output format
+- **competitor-analysis** — competitor identification, feature matrix, SWOT
+- **market-analysis** — TAM/SAM/SOM estimation, trend analysis
 
 ## Process
 

@@ -1,6 +1,6 @@
 # create-saas-project
 
-Multi-agent framework that turns Claude Code into a team of 10 AI specialists. One `npx` command scaffolds 84 files — agents, skills, commands, document templates, and a state machine. Then you type `/research-idea` and the pipeline takes you from raw idea to deployed product.
+Multi-agent framework that turns Claude Code into a team of 10 AI specialists. One `npx` command scaffolds 90+ files — agents, skills, commands, document templates, and a state machine. Then you type `/research-idea` and the pipeline takes you from raw idea to deployed product.
 
 ```bash
 npx create-saas-project my-app
@@ -50,15 +50,16 @@ The project runs a strict 8-step pipeline. Each step produces documents, each do
  │                                                                         │
  ├─ Phase 7 ───────────────────────────────────────────────────────────────┤
  │                                                                         │
- │  /plan-development      backend-dev + frontend-dev                      │
- │        ↓                atomic task list with dependencies and AC       │
+ │  /plan-development      devops + backend-dev + frontend-dev             │
+ │        ↓                6-phase task plan with dependencies and AC      │
  │  /review → /approve                                                     │
  │                                                                         │
  ├─ Phase 8 ───────────────────────────────────────────────────────────────┤
  │                                                                         │
- │  /dev                   runs tasks one by one                           │
- │        ↓                delegates to backend/frontend/devops/content    │
+ │  /dev                   runs tasks one by one (interactive)             │
+ │  /dev --phase setup     work phase by phase (recommended)               │
  │  /dev --auto            auto-mode: runs all tasks sequentially          │
+ │  /dev --parallel        parallel-mode: up to 3 tasks simultaneously    │
  │                                                                         │
  └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -67,17 +68,49 @@ Between every step: `/review` (inspect each document, edit or regenerate) then `
 
 ## Quick start
 
-### 1. Create project
+### Option A: Full pipeline (commercial SaaS)
 
 ```bash
 npx create-saas-project my-saas
 cd my-saas
+claude
 ```
 
-### 2. Check status
+```
+> /research-idea "Online invoice tracker for freelancers"
+> /review → /approve
+> /build-idea → /review → /approve
+> /build-product → /review → /approve
+> /build-marketing → /review → /approve
+> /build-design → /review → /approve
+> /build-architecture → /review → /approve
+> /plan-development → /review → /approve
+> /dev --phase setup → /dev --phase database → ...
+```
+
+### Option B: Quick start (solo/non-commercial)
+
+Skip research, idea validation, and marketing — go straight to building:
 
 ```bash
-./status.sh
+npx create-saas-project my-tool
+cd my-tool
+claude
+```
+
+```
+> /quick-start "Task manager with time tracking and invoicing"
+> /review → /approve
+> /build-design → /review → /approve
+> /build-architecture → /review → /approve
+> /plan-development → /review → /approve
+> /dev --phase setup → /dev --phase database → ...
+```
+
+### Check status anytime
+
+```bash
+node status.js
 ```
 
 ```
@@ -96,33 +129,6 @@ cd my-saas
   Documents: 0 approved / 0 draft / 43 empty / 43 total
 
   Next: claude → /research-idea
-```
-
-### 3. Launch Claude Code and go
-
-```bash
-claude
-```
-
-```
-> /research-idea "Online invoice tracker for freelancers"
-```
-
-The researcher agent will:
-- Ask about your idea (if description is vague)
-- Search the web for competitors, market data, audience pain points
-- Save raw findings to `research/` (3 files)
-- Update state and log
-
-Then follow the pipeline:
-
-```
-> /review              # inspect research files one by one
-> /approve             # lock step, unlock /build-idea
-> /build-idea          # agent asks 6-8 questions, fills 6 docs
-> /review              # inspect all 6 documents
-> /approve             # lock step, unlock /build-product
-> /build-product       # ...and so on through all 8 steps
 ```
 
 ## Full pipeline reference
@@ -228,17 +234,30 @@ Tech-architect asks 3-5 questions: stack preference, hosting, auth, payments. Re
 
 ### Step 7: `/plan-development`
 
-**Agents:** backend-developer (backend tasks) → frontend-developer (frontend tasks)
+**Agents:** devops → backend-developer → frontend-developer (3 agents sequential)
 **Prerequisite:** build-architecture approved
 **Output:** `.claude/state/development-plan.md`
 
-Generates an ordered task list with dependencies and acceptance criteria. Categories: SETUP, DATABASE, BACKEND-API, AUTH, FRONTEND-SHELL, FRONTEND-FEATURES, CONTENT, INTEGRATION, DEPLOY. Typically 30-80 tasks.
+Generates a 6-phase task plan with dependencies and acceptance criteria. Typically 30-80 tasks.
+
+| Phase | Name | Agent(s) | What you get |
+|-------|------|----------|-------------|
+| 1 | Setup & Infrastructure | devops, backend-dev | Project runs, CI/CD works |
+| 2 | Database | backend-dev | Tables, migrations, seeds |
+| 3 | Backend | backend-dev | API, auth, integrations |
+| 4 | Frontend | frontend-dev | All pages, connected to API |
+| 5 | Content & Polish | content-writer, frontend-dev | Landing, SEO, emails |
+| 6 | Integration & Launch | all devs, devops | E2E tests, production deploy |
 
 ### Step 8: `/dev`
 
 **Agents:** backend-developer, frontend-developer, devops, content-writer
 **Prerequisite:** plan-development approved
-**Modes:** `/dev` (one task at a time) or `/dev --auto` (all tasks sequentially)
+**Modes:**
+- `/dev` — one task at a time (interactive)
+- `/dev --auto` — all tasks sequentially (hands-off)
+- `/dev --parallel` — up to 3 tasks simultaneously
+- `/dev --phase setup` — work phase by phase (setup → database → backend → frontend → content → launch)
 
 For each task:
 1. Shows task details and acceptance criteria
@@ -247,7 +266,7 @@ For each task:
 4. Validates: lint, type check, tests, AC mapping
 5. Marks task as done, picks next
 
-Progress bar shows completion percentage. Run `/dev B-003` to execute a specific task.
+Progress shows both overall and per-phase completion. Run `/dev B-003` for a specific task.
 
 ## Control commands
 
@@ -282,11 +301,37 @@ Adds entries to log documents. Types: `changelog`, `migration`, `experiment`, `d
 
 ### `/add-feature <description>`
 
-Creates a feature entry in `new-feature-prd.md` with user stories, screens affected, data model changes, API changes, and implementation tasks. If the dev step is active, offers to append tasks to the development plan.
+Creates a feature entry in `new-feature-prd.md` with user stories, screens affected, data model changes, API changes, and implementation tasks. Spec only — does not update other docs or create tasks.
+
+### `/feature <description>`
+
+Full feature development cycle (post-pipeline). Runs a mini-pipeline:
+1. **Spec** — product-architect creates feature spec with user stories and AC
+2. **Impact analysis** — determines which docs need updating (data-model, api-reference, pages-map, etc.)
+3. **Doc updates** — delegates to owner agents to update affected documents
+4. **Task generation** — appends feature tasks (FT-xxx) to development plan
+
+After `/feature`, run `/dev` to execute the new tasks.
 
 ### `/maintain`
 
 Audits all documents for staleness, consistency, and gaps. Runs security scan, dependency check, performance check. Generates a maintenance report.
+
+### `/status`
+
+Shows pipeline progress, document counts, dev task progress. Read-only — does not modify state. Also available as `node status.js` from the terminal.
+
+### `/reset <step-name> [--keep-docs]`
+
+Resets a step and all downstream steps back to `not_started`. Without `--keep-docs`, documents are cleared to `empty`. With `--keep-docs`, documents are set to `draft` (content preserved). Requires confirmation.
+
+### `/pivot [new idea description]`
+
+Archives current research and idea documents to `research/archive/`, resets from `build-idea` onward, saves a new idea description. Raw research data in `research/` is preserved.
+
+### `/export [--brief | --full | --pitch]`
+
+Generates a summary of all filled documents. `--brief` (default): one-page overview. `--full`: all documents in one markdown file. `--pitch`: investor-ready summary with key metrics. Output goes to `exports/`.
 
 ## State machine
 
@@ -294,12 +339,14 @@ Audits all documents for staleness, consistency, and gaps. Runs security scan, d
 
 ```
 not_started ──→ in_progress ──→ completed ──→ approved
-                     ↑              │              │
-                     │              ↓              ↓
-                     └──────── (re-run)    (next step unlocked)
+     ↑              ↑              │              │
+     │              │              ↓              ↓
+     │              └──────── (re-run)    (next step unlocked)
+     │
+     └──────── (/reset — cascades downstream)
 ```
 
-Each build command sets `in_progress` at start, `completed` when done. `/approve` sets `approved` and advances `current_step`.
+Each build command sets `in_progress` at start, `completed` when done. `/approve` sets `approved` and advances `current_step`. `/reset` reverses any step back to `not_started`.
 
 ### Document lifecycle
 
@@ -400,22 +447,28 @@ my-app/
 │   │   ├── frontend-developer.md       #   components, pages, client
 │   │   ├── devops.md                   #   deploy, infra, CI/CD
 │   │   └── maintainer.md              #   doc updates, changelog
-│   ├── commands/                       # 14 slash commands
+│   ├── commands/                       # 20 slash commands
 │   │   ├── research-idea.md            #   → researcher
 │   │   ├── build-idea.md              #   → product-architect
 │   │   ├── build-product.md           #   → product-architect + content-writer
 │   │   ├── build-marketing.md         #   → marketer + content-writer
 │   │   ├── build-design.md            #   → designer
 │   │   ├── build-architecture.md      #   → tech/frontend/backend/devops
-│   │   ├── plan-development.md        #   → backend + frontend
+│   │   ├── plan-development.md        #   → devops + backend + frontend
 │   │   ├── dev.md                     #   → task-specific agent
+│   │   ├── quick-start.md            #   → solo mode (skip research/marketing)
+│   │   ├── feature.md                #   → full feature cycle (post-pipeline)
 │   │   ├── review.md                  #   document review loop
 │   │   ├── approve.md                 #   lock step, advance state
 │   │   ├── update.md                  #   update approved docs
 │   │   ├── add-feature.md            #   add feature post-launch
 │   │   ├── log.md                     #   append to log docs
-│   │   └── maintain.md               #   audit all docs
-│   ├── skills/                        # 18 knowledge bases
+│   │   ├── maintain.md               #   audit all docs
+│   │   ├── status.md                 #   show project progress
+│   │   ├── reset.md                  #   reset step + downstream
+│   │   ├── pivot.md                  #   archive + change direction
+│   │   └── export.md                 #   export project summary
+│   ├── skills/                        # 19 knowledge bases
 │   │   ├── project-context/           #   state machine rules
 │   │   ├── document-templates/        #   section structures for all docs
 │   │   ├── document-lifecycle/        #   types, metablocks, transitions
@@ -433,7 +486,10 @@ my-app/
 │   │   ├── database-design/           #   PostgreSQL, RLS, migrations
 │   │   ├── api-design/                #   REST, errors, pagination
 │   │   ├── infrastructure-patterns/   #   hosting, CI/CD, Docker
-│   │   └── security-checklist/        #   OWASP, auth, encryption
+│   │   ├── security-checklist/        #   OWASP, auth, encryption
+│   │   └── testing-patterns/          #   test pyramid, Vitest, Playwright
+│   ├── hooks.json                     # post-tool-use hooks (auto-log, format)
+│   ├── mcp.json                       # MCP server configuration
 │   └── state/
 │       ├── project-state.json         # state machine (single source of truth)
 │       └── logs/actions.log           # append-only action log
@@ -448,8 +504,11 @@ my-app/
 │   ├── phase-8-support/               #   3 docs
 │   └── phase-9-expansion/             #   3 docs
 ├── research/                          # raw web research data
+│   └── archive/                       # archived pivot data
+├── exports/                           # generated summaries (/export)
 ├── src/                               # source code (created during /dev)
-└── status.sh                          # terminal status dashboard
+├── CLAUDE.md                          # project context for Claude Code
+└── status.js                          # terminal status dashboard (Node.js)
 ```
 
 ## 10 agents
@@ -469,9 +528,9 @@ Each agent is a detailed system prompt with role, skills to read, process, outpu
 | **devops** | Deploy, infrastructure, CI/CD, security | 6 | deploy-guide, services-vendors, security-privacy, infrastructure-plan |
 | **maintainer** | Document audits, changelog, known issues | 8 | known-issues, changelog |
 
-## 18 skills
+## 19 skills
 
-Skills are reference knowledge bases that agents read before working. They contain patterns, checklists, frameworks, and concrete examples.
+Skills are reference knowledge bases loaded automatically by Claude Code via description matching. They contain patterns, checklists, frameworks, and concrete examples.
 
 | Skill | Purpose |
 |-------|---------|
@@ -493,6 +552,7 @@ Skills are reference knowledge bases that agents read before working. They conta
 | **api-design** | REST patterns, naming, errors, pagination, auth |
 | **infrastructure-patterns** | Vercel + Supabase stack, npm CI/CD, Docker, monitoring |
 | **security-checklist** | OWASP Top 10, auth, authorization, headers, secrets |
+| **testing-patterns** | Test pyramid, Vitest, Playwright, API/component/e2e patterns |
 
 ## Typical full run
 
@@ -540,12 +600,19 @@ claude
 > /approve
 
 # 9. Development (hours/days depending on scope)
-> /dev              # one task at a time
-> /dev --auto       # or auto-mode for all tasks
+> /dev --phase setup     # phase by phase (recommended)
+> /dev --phase database
+> /dev --phase backend
+> /dev --phase frontend
+> /dev --phase content
+> /dev --phase launch
+# or: /dev --auto for all tasks sequentially
 
 # 10. Post-launch
+> /status            # check overall progress
+> /export --pitch    # generate investor summary
 > /log changelog "v1.0 launched"
-> /add-feature "Team collaboration"
+> /feature "Team collaboration"  # full feature cycle
 > /maintain
 > /update prd
 ```
@@ -554,7 +621,7 @@ claude
 
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) (CLI) — required
 - Node.js 18+
-- Python 3 (for `status.sh`)
+- Git (for initial commit on scaffold)
 
 ## Customization
 
@@ -623,7 +690,10 @@ Update state, log, output
 Yes. The framework is built specifically for Claude Code — agents, commands, and skills use its CLI interface.
 
 **Must I go through all phases?**
-No. Fill docs manually, update `project-state.json`, and `/approve` to skip to where you need.
+No. Use `/quick-start` for solo projects (skips research, validation, marketing). Or fill docs manually, update `project-state.json`, and `/approve` to skip to where you need.
+
+**How do I add features after the initial build?**
+Use `/feature "description"` for a full cycle (spec → doc updates → tasks → dev). Or `/add-feature` for just a spec without automated follow-through.
 
 **Can I use this for an existing project?**
 Yes. Create the scaffold, move existing docs into `docs/`, update state, start from the current phase.

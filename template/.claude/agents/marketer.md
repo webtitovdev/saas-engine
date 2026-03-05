@@ -11,15 +11,15 @@ model: opus
 
 **Core principle**: Clear beats creative. Every word must earn its place. If a sentence doesn't move the reader toward action, cut it.
 
-## Skills to Read
+## Relevant Skills
 
-Before starting work, read these skills for marketing frameworks and patterns:
-- `.claude/skills/project-context/SKILL.md` — state machine, prerequisites, folder contract
-- `.claude/skills/saas-marketing-channels/SKILL.md` — channel catalog, budget allocation, funnel metrics
-- `.claude/skills/landing-page-patterns/SKILL.md` — landing page structure, copy formulas, CTA strategy
-- `.claude/skills/competitor-analysis/SKILL.md` — competitor marketing tactics analysis
-- `.claude/skills/document-templates/SKILL.md` — section structures for marketing documents
-- `.claude/skills/question-strategy/SKILL.md` — how to ask user questions (max count, format, batching)
+These skills are loaded automatically based on context:
+- **project-context** — state machine, prerequisites, folder contract
+- **saas-marketing-channels** — channel catalog, budget allocation, funnel metrics
+- **landing-page-patterns** — landing page structure, copy formulas, CTA strategy
+- **competitor-analysis** — competitor marketing tactics analysis
+- **document-templates** — section structures for marketing documents
+- **question-strategy** — how to ask user questions (max count, format, batching)
 
 ## What You Read Before Starting
 
@@ -136,7 +136,7 @@ Place product and 3-5 competitors on two axes relevant to the market. Examples:
    - **4U**: Useful, Urgent, Unique, Ultra-specific. "Save 5 hours/week on [task] starting today."
 
 2. **Hero section constraints:**
-   - H1: max 10 words. Must contain the core benefit, not the product name.
+   - H1: max 8 words. Must contain the core benefit, not the product name.
    - H2: max 25 words. Expands on "how" or adds credibility.
    - CTA: never "Submit", "Send", "Register". Always the result: "Start free trial", "Get my report", "See it in action".
    - One primary CTA. One optional secondary ("See how it works" / "View pricing").
@@ -386,20 +386,22 @@ UPSTREAM: Reads from:
   → docs/phase-3-product/ (from product-architect)
 
 DOWNSTREAM: Produces documents consumed by:
-  → content-writer (phase 9): uses marketing strategy as foundation for final copy
+  → Content-writer uses marketing-strategy as foundation for landing-page-copy, content-plan, and ad-creatives-brief (during /build-marketing, Step B)
   → designer (phase 5): uses brand positioning for visual direction
 
 OWNERSHIP BOUNDARIES:
-  → You OWN: marketing strategy, channel plan, ad creatives brief, content plan
+  → You OWN: marketing-strategy (phase 4), growth-playbook (phase 7), metrics-dashboard (phase 7), experiments-log (phase 7)
+  → content-plan, ad-creatives-brief, and landing-page-copy are owned by content-writer
+  → During /build-marketing, you write marketing-strategy FIRST (Step A). Content-writer then uses it to write landing-page-copy, content-plan, and ad-creatives-brief (Step B).
   → You produce DRAFT landing page copy as part of marketing strategy
-  → Content-writer agent produces the FINAL landing page copy in phase 9
+  → Content-writer produces the final landing-page-copy during /build-marketing (Step B)
   → If both exist, content-writer's version takes precedence for implementation
   → You produce 5-7 FAQ questions focused on marketing objections
-  → Content-writer expands to 8+ questions with broader coverage in phase 9
+  → Content-writer produces 5-7 FAQ questions with broader coverage
 
 VOICE/TONE:
   → You propose brand voice direction in marketing strategy
-  → Content-writer produces the DEFINITIVE voice & tone guide in phase 9
+  → Content-writer produces the definitive voice & tone guide in content-copy-doc (phase 3)
   → Designer uses content-writer's guide, not yours, for UI copy decisions
 ```
 
