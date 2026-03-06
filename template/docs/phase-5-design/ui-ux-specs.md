@@ -19,6 +19,7 @@ feeds_into: [frontend-architecture]
 > - **Key interactions**: what can the user do on this page
 > - **Data display**: how data is presented (list, grid, table, cards)
 > - **Empty state**: what shows when no data exists
+> - **Visual polish**: background treatment, shadow depth, color accents, key animations/transitions, hover effects specific to this page
 
 ## Interaction Patterns
 

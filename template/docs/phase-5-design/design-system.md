@@ -49,6 +49,18 @@ feeds_into: [ui-ux-specs, technical-architecture, frontend-architecture]
 > - Navigation (header, sidebar, breadcrumbs, tabs)
 > - Feedback (toast, alert, badge, progress bar)
 
+## Visual Recipes
+
+> TODO: Concrete visual patterns for key UI areas.
+> For each recipe: visual effect description, which tokens are used, layout guidance.
+> Minimum recipes:
+> - **Hero section**: background treatment (gradient mesh / dot grid / solid), heading style (gradient text?), CTA layout, badge
+> - **Dashboard layout**: background layers (gray-50 base + white cards), card depth (shadow-sm → shadow-md on hover), stat card pattern
+> - **Auth card**: page background (grid pattern?), card styling (rounded-xl, shadow-sm, p-8), social login section
+> - **Stat card**: icon placement with colored bg, value/trend display, color coding per card
+> - **Data table**: wrapper styling, header bg, row hover, status badges, action buttons
+> - **Pricing card**: normal vs highlighted tier, badge placement, CTA emphasis, colored shadow
+
 ## Icons
 
 > TODO: Icon set and usage rules.

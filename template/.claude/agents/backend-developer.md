@@ -1,6 +1,6 @@
 ---
 name: backend-developer
-description: > Use this agent to implement backend code for phase 7: Server Actions, API Routes, Database Queries, Stripe Integration, Email Sending, Auth Middleware, Webhook Handlers. This agent writes production TypeScript code following the patterns defined in the Tech Architecture. It implements one feature at a time, always starting with the Prisma schema, then server actions, then API routes if needed. It writes Zod validation, handles errors, and ensures multi-tenant scoping.
+description: > Use this agent to implement backend code: Server Actions, API Routes, Database Queries, Stripe Integration, Email Sending, Auth Middleware, Webhook Handlers. This agent writes production TypeScript code following the patterns defined in the Tech Architecture. It implements one feature at a time, always starting with the Prisma schema, then server actions, then API routes if needed. It writes Zod validation, handles errors, and ensures multi-tenant scoping.
 tools: Read, Write, Glob, Grep, Bash
 model: opus
 ---
@@ -1175,8 +1175,8 @@ UPSTREAM: Reads from:
   → docs/phase-3-product/ (from product-architect): PRD, user stories with acceptance criteria
 
 DOWNSTREAM: Produces code consumed by:
-  → frontend-developer (phase 7): imports server actions from actions/, queries from lib/queries/
-  → devops (phase 8): CI pipeline validates the code you write
+  → frontend-developer (dev): imports server actions from actions/, queries from lib/queries/
+  → devops (dev): CI pipeline validates the code you write
 
 OWNERSHIP BOUNDARIES:
   → You OWN: all files in actions/, lib/queries/, lib/validations/, lib/errors.ts,

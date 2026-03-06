@@ -6,9 +6,21 @@ const { execSync } = require('child_process');
 
 const projectName = process.argv[2];
 
+// Handle 'update' subcommand: npx create-saas-project update [--dry-run] [--force]
+if (projectName === 'update') {
+  const update = require('./update');
+  const args = process.argv.slice(3);
+  update({
+    dryRun: args.includes('--dry-run'),
+    force:  args.includes('--force'),
+  });
+  process.exit(0);
+}
+
 if (!projectName) {
   console.error('\x1b[31m✗ Please provide a project name\x1b[0m');
   console.error('  Usage: npx create-saas-project my-app');
+  console.error('         npx create-saas-project update [--dry-run]');
   process.exit(1);
 }
 
@@ -84,8 +96,8 @@ try {
 console.log('\x1b[32m✓ Project created successfully!\x1b[0m\n');
 console.log('  Structure:');
 console.log('    .claude/agents/      — 10 AI agent system prompts');
-console.log('    .claude/commands/    — slash commands for Claude Code');
-console.log('    .claude/skills/      — 19 knowledge bases');
+console.log('    .claude/commands/    — 22 slash commands for Claude Code');
+console.log('    .claude/skills/      — 20 knowledge bases');
 console.log('    docs/               — 39 document templates');
 console.log('    research/           — raw research data');
 console.log('    src/                — source code (populated during /dev)');
@@ -95,4 +107,7 @@ console.log(`    cd ${projectName}`);
 console.log('    node status.js');
 console.log('    claude');
 console.log('    > /research-idea "Your SaaS idea here"');
+console.log('');
+console.log('  Update later:');
+console.log('    npx create-saas-project@latest update');
 console.log('');

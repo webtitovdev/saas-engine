@@ -6,7 +6,9 @@ user-invocable: false
 
 # Design System Patterns
 
-Reference for agents filling design-system and ui-ux-specs documents.
+Reference for agents filling design-system and ui-ux-specs documents. Covers token STRUCTURE and naming.
+
+**See also**: modern-saas-design — visual quality standards, Tailwind/shadcn recipes, competitor design analysis. That skill covers visual QUALITY and concrete implementation patterns.
 
 ## Design Token Layers
 

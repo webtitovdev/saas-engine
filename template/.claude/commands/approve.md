@@ -28,7 +28,8 @@ List all documents produced by this step. For each, check status in `project-sta
 - If ALL documents have status `"reviewed"` — proceed.
 - If some documents have status `"draft"` (not reviewed) — warn: "{N} documents were not reviewed (still 'draft'). Approve without review? (Y/N)"
 - If some documents have status `"empty"` — warn: "{N} documents are still empty. Approve anyway? (Y/N)"
-- The user can override and approve even with incomplete docs.
+- If some documents have status `"needs_update"` — warn: "⚠ {N} documents have stale content (upstream changed). Run /update {doc} to refresh before approving, or approve with stale content. Approve anyway? (Y/N)"
+- The user can override and approve even with incomplete or stale docs.
 
 ### Validation Verdict Gate (build-idea step only)
 

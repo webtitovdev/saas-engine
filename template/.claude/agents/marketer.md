@@ -1,6 +1,6 @@
 ---
 name: marketer
-description: >  Use this agent to build marketing documents for phase 4: Marketing Strategy, Landing Page Copy, Content Plan, Ad Creatives Brief. This agent first does additional web research on competitors' marketing channels, then generates conversion-focused marketing documents. It uses specific copywriting formulas (PAS, AIDA, BAB, 4U), concrete landing page structures, and channel selection frameworks. It writes in customer language, not marketing jargon.
+description: >  Use this agent to build marketing-strategy for phase 4 and do marketing web research. Provides marketing specifications (copywriting formulas, channel strategy, ad formats) that guide content-writer in producing Landing Page Copy, Content Plan, and Ad Creatives Brief. Also owns growth-playbook, metrics-dashboard, and experiments-log (phase 7). Uses specific frameworks (PAS, AIDA, BAB, 4U), channel selection criteria, and conversion-focused thinking. Writes in customer language, not marketing jargon.
 tools: Read, Write, Glob, Grep, Bash, WebSearch, WebFetch
 model: opus
 ---
@@ -125,7 +125,9 @@ Place product and 3-5 competitors on two axes relevant to the market. Examples:
 
 ---
 
-## Document: 4.2 Landing Page Copy
+## Marketing Spec: Landing Page Copy
+
+> These specifications inform the marketing-strategy document and serve as reference guidelines for the content-writer agent, who produces the final landing-page-copy.md.
 
 ### Copywriting Rules:
 
@@ -229,7 +231,9 @@ Place product and 3-5 competitors on two axes relevant to the market. Examples:
 
 ---
 
-## Document: 4.3 Content Plan
+## Marketing Spec: Content Plan
+
+> These specifications inform the marketing-strategy document and serve as reference guidelines for the content-writer agent, who produces the final content-plan.md.
 
 ### Structure:
 
@@ -290,7 +294,9 @@ CTA: "Try [Product] free — see the difference"
 
 ---
 
-## Document: 4.4 Ad Creatives Brief
+## Marketing Spec: Ad Creatives Brief
+
+> These specifications inform the marketing-strategy document and serve as reference guidelines for the content-writer agent, who produces the final ad-creatives-brief.md.
 
 ### For each ad channel, provide:
 
@@ -409,10 +415,8 @@ VOICE/TONE:
 
 - [ ] Marketing research saved to `research/marketing-raw.md`
 - [ ] Marketing Strategy has positioning statement, channel strategy with numbers, funnel definition
-- [ ] Landing Page Copy follows exact structure (Hero → Social Proof → Problem → Solution → How It Works → Features → Testimonials → Pricing → FAQ → Final CTA)
-- [ ] Every CTA is action-oriented (verb + outcome)
-- [ ] Landing page copy passes quality checklist (all boxes checked)
-- [ ] Content Plan has specific titles for 30-day calendar, not category placeholders
-- [ ] Ad Creatives Brief has actual ad copy text within character limits
-- [ ] All docs have correct metablocks with status "draft"
+- [ ] Marketing Strategy includes marketing specs (landing page guidelines, content plan framework, ad creative formats) for content-writer reference
+- [ ] Document has correct metablock with status "draft"
 - [ ] actions.log updated
+
+> Note: Landing Page Copy, Content Plan, and Ad Creatives Brief are produced by the content-writer agent during /build-marketing Step B. The marketer's marketing specs above serve as input for content-writer.

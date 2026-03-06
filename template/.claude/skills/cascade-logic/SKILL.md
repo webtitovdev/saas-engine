@@ -6,7 +6,7 @@ user-invocable: false
 
 # Cascade Logic
 
-The project's 39 document templates (plus 4 special files: 3 research files and development-plan, totaling 43 tracked in state) form a Directed Acyclic Graph (DAG).
+The project's 39 document templates (plus 5 special files: 4 research files and development-plan, totaling 44 tracked in state) form a Directed Acyclic Graph (DAG).
 Every document has upstream dependencies (what it reads) and downstream dependents (what reads it).
 This skill defines the exact graph so agents know what order to fill docs and what to update when things change.
 
@@ -199,6 +199,20 @@ When document X is updated (status changes from "approved" to "draft"):
 
 The document's content is based on an older version of its upstream.
 Agent should re-read the upstream document and patch the downstream, preserving sections that don't depend on the changed content.
+
+### Resolving "needs_update"
+
+Use `/update {doc-name}` to resolve. The resolution flow:
+
+1. `/update` detects the document has status `"needs_update"` in project-state.json
+2. It identifies which upstream document changed (from actions.log cascade entry or by checking which `depends_on` documents were recently modified)
+3. Owner agent re-reads the changed upstream and compares with current content
+4. If upstream change affects this document → patch affected sections, increment version
+5. If upstream change does NOT affect this document → no content change needed (false alarm)
+6. Either way, set status to `"draft"` (goes through /review → /approve again)
+7. If the patch itself would affect further downstream docs, cascade continues
+
+To resolve all stale documents at once, run `/maintain` — it audits every document with `needs_update` status.
 
 ### Cascade depth
 

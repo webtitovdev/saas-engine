@@ -17,7 +17,7 @@ The project runs a strict 8-step pipeline. Each step produces documents, each do
  ┌─ Phase 1-2 ─────────────────────────────────────────────────────────────┐
  │                                                                         │
  │  /research-idea         researcher agent searches the web               │
- │        ↓                3 raw research files → research/                │
+ │        ↓                4 raw research files → research/                │
  │  /review → /approve                                                     │
  │        ↓                                                                │
  │  /build-idea            product-architect fills 6 docs                  │
@@ -126,7 +126,7 @@ node status.js
   ✗ plan-development     locked
   ✗ dev                  locked
 
-  Documents: 0 approved / 0 draft / 43 empty / 43 total
+  Documents: 0 approved / 0 draft / 44 empty / 44 total
 
   Next: claude → /research-idea
 ```
@@ -137,13 +137,14 @@ node status.js
 
 **Agent:** researcher
 **Input:** Your idea description (2-5 sentences)
-**Output:** 3 research files in `research/`
+**Output:** 4 research files in `research/`
 
 | File | Content |
 |------|---------|
 | `competitors-raw.md` | 5-10 competitors: features, pricing, ratings, weaknesses, ad spend |
 | `market-raw.md` | TAM/SAM/SOM (top-down + bottom-up), Google Trends, funding, demand signals |
 | `audience-raw.md` | Pain points scored by frequency/intensity, 2-3 personas, 20+ language bank quotes |
+| `pricing-raw.md` | Full tier breakdown per competitor, pricing model analysis, category median price |
 
 The researcher uses web search extensively. Every claim has a source. Numbers beat adjectives.
 
@@ -153,7 +154,7 @@ The researcher uses web search extensively. Every claim has a source. Numbers be
 **Prerequisite:** research-idea approved
 **Output:** 6 documents (phases 1-2)
 
-Before generating, the agent asks 6-8 closed questions (A/B/C format) based on research data: target segment, positioning, differentiator, geography, team size, revenue goal.
+Before generating, the agent asks 4-6 closed questions (A/B/C format) based on research data: target segment, positioning, differentiator, geography, team size, revenue goal.
 
 | Document | Type | What it captures |
 |----------|------|-----------------|
@@ -203,13 +204,13 @@ The marketer does additional web research on competitor marketing channels befor
 **Prerequisite:** build-marketing approved
 **Output:** 3 documents (phase 5)
 
-Asks 3-4 questions: visual style, inspiration apps, primary color palette, dashboard layout.
+First analyzes competitor visual design patterns from competitor-analysis.md, then asks 3-4 questions: visual style (with competitor-informed options), primary color palette, font preference, dashboard layout.
 
 | Document | Type | What it captures |
 |----------|------|-----------------|
-| `design-system.md` | snapshot | Tokens: colors, typography (1.25 Major Third), spacing (4px grid), shadows, breakpoints, components |
-| `ui-ux-specs.md` | snapshot | Per-screen layouts, component usage, responsive behavior, states (loading/error/empty) |
-| `design-decisions-log.md` | log | Initial design decisions with rationale and alternatives |
+| `design-system.md` | snapshot | Tokens: colors, typography (1.25 Major Third), spacing (4px grid), shadows, breakpoints, components + **Visual Recipes** (concrete patterns for hero, dashboard, auth, stat cards, tables, pricing) |
+| `ui-ux-specs.md` | snapshot | Per-screen layouts, component usage, responsive behavior, states (loading/error/empty), **visual polish notes** per screen |
+| `design-decisions-log.md` | log | Competitor visual insights + design decisions with rationale and alternatives |
 
 ### Step 6: `/build-architecture`
 
@@ -333,6 +334,14 @@ Archives current research and idea documents to `research/archive/`, resets from
 
 Generates a summary of all filled documents. `--brief` (default): one-page overview. `--full`: all documents in one markdown file. `--pitch`: investor-ready summary with key metrics. Output goes to `exports/`.
 
+### `/validate`
+
+Checks project state integrity and auto-fixes unambiguous inconsistencies: document statuses vs files on disk, step ordering, current_step validity, mode consistency, orphaned `needs_update` statuses. Safe to run at any time — only fixes state, never modifies documents.
+
+### `/upgrade`
+
+Shows the current engine version and instructions for updating the framework. The actual update runs from the terminal via `npx create-saas-project@latest update`.
+
 ## State machine
 
 ### Step lifecycle
@@ -380,55 +389,55 @@ Phase 1-2: Idea + Validation
     ├→ competitor-analysis
     ├→ market-research ←(idea-brief, competitor-analysis)
     ├→ customer-research ←(idea-brief, competitor-analysis)
-    └→ validation-verdict ←(market, customer, competitor)
+    └→ validation-verdict ←(market-research, customer-research, competitor-analysis)
 
 Phase 3: Product
 ─────────────────────────────────────────────────
   prd ←(validation-verdict, customer-research, competitor-analysis)
     ├→ user-flows
     │    └→ pages-screens-map ←(prd, user-flows)
-    │         └→ content-copy-doc ←(prd, pages-map)
-    └→ pricing-business-rules ←(prd, market, competitor)
+    │         └→ content-copy-doc ←(prd, pages-screens-map)
+    └→ pricing-business-rules ←(prd, market-research, competitor-analysis)
 
 Phase 4: Marketing
 ─────────────────────────────────────────────────
   marketing-strategy ←(prd, customer-research, competitor-analysis)
-    ├→ landing-page-copy ←(strategy, prd, content-copy-doc)
-    ├→ content-plan ←(strategy, customer-research)
-    └→ ad-creatives-brief ←(strategy, landing-page, customer-research)
+    ├→ landing-page-copy ←(marketing-strategy, prd, content-copy-doc)
+    ├→ content-plan ←(marketing-strategy, customer-research)
+    └→ ad-creatives-brief ←(marketing-strategy, landing-page-copy, customer-research)
 
 Phase 5: Design
 ─────────────────────────────────────────────────
-  design-system ←(prd, pages-map, landing-page-copy)
-    └→ ui-ux-specs ←(design-system, pages-map, user-flows, content-copy)
+  design-system ←(prd, pages-screens-map, landing-page-copy)
+    └→ ui-ux-specs ←(design-system, pages-screens-map, user-flows, content-copy-doc)
   design-decisions-log (standalone)
 
 Phase 6: Architecture
 ─────────────────────────────────────────────────
-  technical-architecture ←(prd, user-flows, pages-map, design-system)
-    ├→ frontend-architecture ←(tech-arch, pages-map, design-system, ui-ux)
-    ├→ data-model ←(tech-arch, prd, user-flows)
-    │    ├→ api-reference ←(tech-arch, data-model, user-flows)
+  technical-architecture ←(prd, user-flows, pages-screens-map, design-system)
+    ├→ frontend-architecture ←(technical-architecture, pages-screens-map, design-system, ui-ux-specs)
+    ├→ data-model ←(technical-architecture, prd, user-flows)
+    │    ├→ api-reference ←(technical-architecture, data-model, user-flows)
     │    ├→ database-migrations-log ←(data-model)
-    │    └→ security-privacy-doc ←(tech-arch, data-model)
-    ├→ dev-conventions ←(tech-arch)
-    ├→ services-vendors-registry ←(tech-arch)
-    │    ├→ deploy-guide ←(tech-arch, services-vendors)
-    │    └→ infrastructure-plan ←(tech-arch, services-vendors)
+    │    └→ security-privacy-doc ←(technical-architecture, data-model)
+    ├→ dev-conventions ←(technical-architecture)
+    ├→ services-vendors-registry ←(technical-architecture)
+    │    ├→ deploy-guide ←(technical-architecture, services-vendors-registry)
+    │    └→ infrastructure-plan ←(technical-architecture, services-vendors-registry)
     └→ ...
 
 Phase 7-9: Post-launch (filled via /update, /log, /maintain, /add-feature)
 ─────────────────────────────────────────────────
   growth-playbook ←(marketing-strategy, prd)
   metrics-dashboard ←(growth-playbook, prd)
-  financial-tracker ←(pricing, services-vendors)
+  financial-tracker ←(pricing-business-rules, services-vendors-registry)
   user-feedback-tracker ←(prd)
   experiments-log ←(growth-playbook)
   known-issues, changelog (standalone logs)
-  user-facing-docs-faq ←(prd, user-flows, content-copy, security)
-  roadmap ←(prd, feedback-tracker, metrics)
-  new-feature-prd ←(roadmap, feedback-tracker, prd)
-  integrations-doc ←(tech-arch, api-reference, roadmap)
+  user-facing-docs-faq ←(prd, user-flows, content-copy-doc, security-privacy-doc)
+  roadmap ←(prd, user-feedback-tracker, metrics-dashboard)
+  new-feature-prd ←(roadmap, user-feedback-tracker, prd)
+  integrations-doc ←(technical-architecture, api-reference, roadmap)
 ```
 
 ## Project structure
@@ -447,7 +456,7 @@ my-app/
 │   │   ├── frontend-developer.md       #   components, pages, client
 │   │   ├── devops.md                   #   deploy, infra, CI/CD
 │   │   └── maintainer.md              #   doc updates, changelog
-│   ├── commands/                       # 20 slash commands
+│   ├── commands/                       # 22 slash commands
 │   │   ├── research-idea.md            #   → researcher
 │   │   ├── build-idea.md              #   → product-architect
 │   │   ├── build-product.md           #   → product-architect + content-writer
@@ -467,8 +476,10 @@ my-app/
 │   │   ├── status.md                 #   show project progress
 │   │   ├── reset.md                  #   reset step + downstream
 │   │   ├── pivot.md                  #   archive + change direction
-│   │   └── export.md                 #   export project summary
-│   ├── skills/                        # 19 knowledge bases
+│   │   ├── export.md                 #   export project summary
+│   │   ├── validate.md              #   state integrity check + auto-fix
+│   │   └── upgrade.md               #   check engine version, update instructions
+│   ├── skills/                        # 20 knowledge bases
 │   │   ├── project-context/           #   state machine rules
 │   │   ├── document-templates/        #   section structures for all docs
 │   │   ├── document-lifecycle/        #   types, metablocks, transitions
@@ -481,6 +492,7 @@ my-app/
 │   │   ├── landing-page-patterns/     #   conversion patterns
 │   │   ├── saas-marketing-channels/   #   channel selection
 │   │   ├── design-system-patterns/    #   tokens, typography, components
+│   │   ├── modern-saas-design/        #   visual quality, Tailwind recipes, competitor design
 │   │   ├── user-flow-patterns/        #   standard SaaS flows
 │   │   ├── frontend-architecture/     #   Next.js, App Router
 │   │   ├── database-design/           #   PostgreSQL, RLS, migrations
@@ -517,18 +529,18 @@ Each agent is a detailed system prompt with role, skills to read, process, outpu
 
 | Agent | Role | Phases | Documents owned |
 |-------|------|--------|----------------|
-| **researcher** | Web research: competitors, market, audience, pricing | 1 | research files (3) |
-| **product-architect** | Idea → PRD → product decisions | 1-3 | idea-brief, competitors, IP, market, customer, verdict, prd, flows, pages, pricing, financial-tracker, feedback-tracker, roadmap, new-feature-prd |
-| **content-writer** | All user-facing text: copy, emails, microcopy, SEO | 3-4 | content-copy-doc, landing-page-copy, content-plan, ad-creatives, FAQ |
+| **researcher** | Web research: competitors, market, audience, pricing | 1 | research files (4) |
+| **product-architect** | Idea → PRD → product decisions | 1-3, 7, 9 | idea-brief, competitor-analysis, ip-registry, market-research, customer-research, validation-verdict, prd, user-flows, pages-screens-map, pricing-business-rules, financial-tracker, user-feedback-tracker, roadmap, new-feature-prd |
+| **content-writer** | All user-facing text: copy, emails, microcopy, SEO | 3-4, 8 | content-copy-doc, landing-page-copy, content-plan, ad-creatives-brief, user-facing-docs-faq |
 | **marketer** | Strategy, positioning, channels, budget | 4, 7 | marketing-strategy, growth-playbook, metrics-dashboard, experiments-log |
 | **designer** | Design system, UI/UX specifications | 5 | design-system, ui-ux-specs, design-decisions-log |
 | **tech-architect** | Stack selection, architecture decisions | 6, 9 | technical-architecture, dev-conventions, integrations-doc |
-| **backend-developer** | Data model, API, server logic, migrations | 6-8 | data-model, api-reference, database-migrations-log |
-| **frontend-developer** | Components, pages, client architecture | 6-8 | frontend-architecture |
-| **devops** | Deploy, infrastructure, CI/CD, security | 6 | deploy-guide, services-vendors, security-privacy, infrastructure-plan |
+| **backend-developer** | Data model, API, server logic, migrations | 6 | data-model, api-reference, database-migrations-log |
+| **frontend-developer** | Components, pages, client architecture | 6 | frontend-architecture |
+| **devops** | Deploy, infrastructure, CI/CD, security | 6 | deploy-guide, services-vendors-registry, security-privacy-doc, infrastructure-plan |
 | **maintainer** | Document audits, changelog, known issues | 8 | known-issues, changelog |
 
-## 19 skills
+## 20 skills
 
 Skills are reference knowledge bases loaded automatically by Claude Code via description matching. They contain patterns, checklists, frameworks, and concrete examples.
 
@@ -546,6 +558,7 @@ Skills are reference knowledge bases loaded automatically by Claude Code via des
 | **landing-page-patterns** | Hero, social proof, FAQ, CTA formulas (PAS, AIDA, FAB) |
 | **saas-marketing-channels** | Channel catalog, budget allocation by stage |
 | **design-system-patterns** | Color system, typography (1.25 ratio), spacing (4px grid), shadows, components |
+| **modern-saas-design** | Visual quality standards, competitor design analysis, Tailwind/shadcn recipes for premium UI |
 | **user-flow-patterns** | Signup, onboarding, core loop, billing, settings |
 | **frontend-architecture** | Next.js App Router, folder structure, SSR/SSG strategy |
 | **database-design** | PostgreSQL schema, multi-tenancy, RLS, migrations, indexing |
@@ -616,6 +629,69 @@ claude
 > /maintain
 > /update prd
 ```
+
+## Updating existing projects
+
+When a new version of `create-saas-project` is released, update your existing project:
+
+```bash
+cd my-app
+npx create-saas-project@latest update
+```
+
+### What gets updated
+
+| Category | Action | Examples |
+|----------|--------|---------|
+| **Framework files** | Replaced | agents, commands, skills, CLAUDE.md, status.js, hooks.json |
+| **New doc templates** | Added (if missing) | Any new document templates added in the update |
+| **Project state** | Migrated | New documents/fields/steps added, your data preserved |
+| **.gitignore** | Merged | New entries appended, your entries preserved |
+
+### What is NEVER touched
+
+| Category | Examples |
+|----------|---------|
+| **Documentation** | Everything in `docs/` |
+| **Research** | Everything in `research/` |
+| **Source code** | Everything in `src/` |
+| **Exports** | Everything in `exports/` |
+| **Project state** | Step progress, document statuses, project name, timestamps |
+
+### Preview before updating
+
+```bash
+npx create-saas-project@latest update --dry-run
+```
+
+Shows exactly what will change without modifying anything.
+
+### Smart state migration
+
+When the pipeline structure changes between versions, the update handles it automatically:
+
+| Scenario | What happens |
+|----------|-------------|
+| **New step added, user already past it** | Auto-skipped (`skipped` status). Run `/reset <step>` to activate. |
+| **New step added, user hasn't reached it** | Added as `not_started`, naturally locked behind prerequisites. |
+| **New step added, user right at this position** | Added as `not_started`, becomes the next step to run. |
+| **New document in already-approved step** | Added as `empty`, warning shown. Fill with `/update <doc>`. |
+| **New document in step not yet started** | Added as `empty`, will be filled normally. |
+| **`current_step` outdated after changes** | Recalculated based on new pipeline order. |
+
+Version-specific migrations handle edge cases that generic logic can't cover.
+
+### Backup and revert
+
+A full backup is created automatically before each update in `.claude/backups/v{version}-{timestamp}/`. To revert, copy files back from the backup directory.
+
+### Custom framework files
+
+If you've modified agents, commands, or skills, those modifications will be overwritten. The backup contains your modified versions — merge changes manually after updating.
+
+### Version tracking
+
+Each project tracks its framework version in `project-state.json` under `engine_version`. Run `/upgrade` in Claude Code or check the field directly.
 
 ## Requirements
 
@@ -697,6 +773,9 @@ Use `/feature "description"` for a full cycle (spec → doc updates → tasks �
 
 **Can I use this for an existing project?**
 Yes. Create the scaffold, move existing docs into `docs/`, update state, start from the current phase.
+
+**How do I update to a new version of the framework?**
+Run `npx create-saas-project@latest update` from your project directory. Your documentation, code, and state are preserved. See the [Updating existing projects](#updating-existing-projects) section for details.
 
 **What does a full pipeline run cost?**
 Depends on idea complexity. From `/research-idea` to `/plan-development`: roughly $3-10 in API costs. The `/dev` phase varies widely depending on the number of tasks.

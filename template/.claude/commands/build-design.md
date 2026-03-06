@@ -19,9 +19,9 @@ If `steps.build-design.status` is `"not_started"`:
 
 ## Context Loading
 
-**Full mode:** Read: `idea-brief.md`, `prd.md`, `user-flows.md`, `pages-screens-map.md`, `content-copy-doc.md`, `landing-page-copy.md`.
+**Full mode:** Read: `idea-brief.md`, `competitor-analysis.md`, `prd.md`, `user-flows.md`, `pages-screens-map.md`, `content-copy-doc.md`, `landing-page-copy.md`.
 
-**Solo mode** (check `mode` in project-state.json): Read: `idea-brief.md` (exists — created by /quick-start), `prd.md`, `user-flows.md`, `pages-screens-map.md`, `content-copy-doc.md`. Skip `landing-page-copy.md` (does not exist in solo mode).
+**Solo mode** (check `mode` in project-state.json): Read: `idea-brief.md` (exists — created by /quick-start), `prd.md`, `user-flows.md`, `pages-screens-map.md`, `content-copy-doc.md`. Skip `landing-page-copy.md` and `competitor-analysis.md` (do not exist in solo mode).
 
 ## Execution — Delegate to Designer Agent
 
@@ -30,10 +30,23 @@ Agent(subagent_type="designer", prompt="""
 You are building Phase 5 (Design) documents.
 
 Read ALL approved documents, especially:
+- Competitor Analysis → extract visual design patterns of top competitors (skip if solo mode)
 - Pages & Screens Map → every screen you need to spec
 - User Flows → interaction patterns
 - Content & Copy Doc → text content for each screen
 - Landing Page Copy → public-facing design (skip if solo mode — doc does not exist)
+
+BEFORE designing, analyze competitor visual patterns from competitor-analysis.md (full mode).
+Extract: color schemes, layout patterns, typography choices, standout design elements.
+Include these visual insights in design-decisions-log.
+
+The design system MUST include a "Visual Recipes" section with concrete visual patterns
+for minimum 6 UI areas: hero section, dashboard layout, auth card, stat card, data table,
+pricing card. These recipes describe WHAT the frontend-developer should implement visually —
+specific visual descriptions with token references, not code.
+
+Quality bar: the result must look like a premium SaaS product ($50+/mo tier),
+not a default template or bootstrap project. Reference the modern-saas-design skill.
 
 Build 3 documents:
 
@@ -77,7 +90,7 @@ Design system must have concrete token values (hex colors, px sizes, font names)
 
 ## Validation, State Update, Logging, Output
 
-Validate: design-system has color tokens + component list, ui-ux-specs covers screens from pages-map, design-decisions-log has at least 5 decisions.
+Validate: design-system has color tokens + component list + Visual Recipes section (min 6 patterns), ui-ux-specs covers screens from pages-map with visual polish notes per screen, design-decisions-log has at least 5 decisions + competitor visual insights (full mode).
 
 ## State Update, Logging, Output
 

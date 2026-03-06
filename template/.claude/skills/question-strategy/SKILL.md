@@ -102,7 +102,7 @@ When to use: tech-architecture decisions, design-system choices, deployment conf
 Step               │ Max Qs │ Type              │ Key Topics
 ───────────────────┼────────┼───────────────────┼──────────────────────────────
 /research-idea     │ 3      │ Discovery         │ What idea, who for, what market
-/build-idea        │ 5      │ Discovery+Decision│ Target user, problem, competition
+/build-idea        │ 6      │ Discovery+Decision│ Target user, problem, competition
 /build-product     │ 8      │ Decision+Priority │ Features, pricing, pages, MVP scope
 /build-marketing   │ 5      │ Decision          │ Positioning, tone, channels, budget
 /build-design      │ 5      │ Decision          │ Style, colors, brand aesthetic

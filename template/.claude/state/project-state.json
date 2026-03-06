@@ -1,6 +1,7 @@
 {
   "project_name": "{{PROJECT_NAME}}",
   "created_at": "{{CREATED_AT}}",
+  "engine_version": "0.1.0",
   "mode": "full",
   "user_idea": null,
   "current_step": "research-idea",
@@ -34,6 +35,7 @@
     "ui-ux-specs":            { "status": "empty", "type": "snapshot", "path": "docs/phase-5-design/ui-ux-specs.md",             "last_updated": null },
     "design-decisions-log":   { "status": "empty", "type": "log",     "path": "docs/phase-5-design/design-decisions-log.md",     "last_updated": null },
     "technical-architecture": { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/technical-architecture.md", "last_updated": null },
+    "frontend-architecture":  { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/frontend-architecture.md",  "last_updated": null },
     "data-model":             { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/data-model.md",        "last_updated": null },
     "api-reference":          { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/api-reference.md",     "last_updated": null },
     "dev-conventions":        { "status": "empty", "type": "frozen",  "path": "docs/phase-6-architecture/dev-conventions.md",    "last_updated": null },
@@ -41,7 +43,6 @@
     "services-vendors-registry": { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/services-vendors-registry.md", "last_updated": null },
     "database-migrations-log": { "status": "empty", "type": "log",   "path": "docs/phase-6-architecture/database-migrations-log.md",  "last_updated": null },
     "security-privacy-doc":   { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/security-privacy-doc.md",     "last_updated": null },
-    "frontend-architecture":  { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/frontend-architecture.md",  "last_updated": null },
     "infrastructure-plan":    { "status": "empty", "type": "snapshot", "path": "docs/phase-6-architecture/infrastructure-plan.md",    "last_updated": null },
     "metrics-dashboard":      { "status": "empty", "type": "tracker", "path": "docs/phase-7-growth/metrics-dashboard.md",        "last_updated": null },
     "financial-tracker":      { "status": "empty", "type": "tracker", "path": "docs/phase-7-growth/financial-tracker.md",        "last_updated": null },

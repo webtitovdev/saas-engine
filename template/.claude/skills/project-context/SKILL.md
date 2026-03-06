@@ -14,6 +14,7 @@ The project uses a file-based state machine. The file system IS the state store.
 ```json
 {
   "project_name": "MyApp",
+  "engine_version": "0.1.0",              // framework version — updated by `npx create-saas-project update`
   "mode": "full",                          // "full" (default) | "solo" (set by /quick-start)
   "current_step": "build-product",         // ← which command runs next
   "steps": {
@@ -104,7 +105,13 @@ Before executing ANY command, run this check:
 5. Check: do required input documents exist and have status ≥ "draft"?
    (In solo mode, skip this check for documents belonging to skipped steps)
    NO → Tell user: "Document {doc} is empty. Run /{previous_command} first."
-6. All checks pass → proceed
+6. Check: do any input documents have status "needs_update"?
+   YES → Warn user: "⚠ {N} input document(s) have stale content (upstream changed):
+     - {doc1} (needs_update)
+     - {doc2} (needs_update)
+   Run /update {doc} to refresh them before proceeding, or continue with current content."
+   This is a WARNING, not a blocker — the user can choose to proceed.
+7. All checks pass → proceed
 ```
 
 ## Phase Flow (strict order)
@@ -183,6 +190,8 @@ These commands work alongside the pipeline:
 | `/feature <desc>` | Full feature cycle: spec → update docs → plan tasks → dev | Yes |
 | `/quick-start "desc"` | Solo mode: skip research/marketing, start from PRD | Yes |
 | `/maintain` | Audit all documents for staleness and gaps | Depends |
+| `/validate` | Check state integrity, auto-fix inconsistencies | Yes (fixes only) |
+| `/upgrade` | Check engine version and show update instructions | No |
 
 ## How to Update State After Work
 
@@ -205,11 +214,12 @@ Path                                    │ What                     │ Who wri
 .claude/state/project-state.json        │ Single source of truth   │ Commands
 .claude/state/logs/actions.log          │ Append-only action log   │ Everyone
 .claude/state/development-plan.md       │ Dev task list            │ /plan-development, /dev
-.claude/agents/{name}.md                │ Agent system prompts     │ Never modified at runtime
-.claude/skills/{name}/SKILL.md          │ Reference knowledge      │ Never modified at runtime
-.claude/commands/{name}.md              │ Slash command logic       │ Never modified at runtime
-.claude/hooks.json                      │ Post-tool-use hooks      │ Never modified at runtime
-.claude/mcp.json                        │ MCP server config        │ User configures manually
+.claude/agents/{name}.md                │ Agent system prompts     │ Framework (updated by /upgrade)
+.claude/skills/{name}/SKILL.md          │ Reference knowledge      │ Framework (updated by /upgrade)
+.claude/commands/{name}.md              │ Slash command logic       │ Framework (updated by /upgrade)
+.claude/hooks.json                      │ Post-tool-use hooks      │ Framework (updated by /upgrade)
+.claude/mcp.json                        │ MCP server config        │ Framework (updated by /upgrade)
+.claude/backups/                        │ Pre-update backups       │ Update script
 docs/phase-{N}-{name}/{doc}.md          │ Project documents        │ Agents (via commands)
 research/*.md                           │ Raw research data        │ researcher agent
 research/archive/                       │ Archived pivot data      │ /pivot command
@@ -219,9 +229,51 @@ src/                                    │ Source code               │ dev ag
 
 Rules:
 - `.claude/` is infrastructure. Agents read it, commands update state. Nobody modifies agents/skills/commands at runtime.
+- `.claude/agents/`, `.claude/commands/`, `.claude/skills/`, `.claude/hooks.json`, `.claude/mcp.json` are **framework-managed** — overwritten on update. Do not rely on local modifications persisting.
+- `.claude/state/` is **user-owned** — never overwritten, only migrated (new fields/documents added).
+- `.claude/backups/` stores pre-update snapshots of replaced files. Safe to delete after verifying an update.
 - `docs/` is the knowledge base. Agents fill it via commands. Documents have metablocks.
 - `research/` is raw data. Researcher dumps web search results here. Other agents read it.
 - `src/` is code. Only dev agents write here, only after plan-development step approved.
+
+## Framework Updates
+
+The framework (agents, commands, skills, CLAUDE.md, status.js) can be updated independently of your project data:
+
+```bash
+npx create-saas-project@latest update           # apply update
+npx create-saas-project@latest update --dry-run  # preview without changes
+```
+
+What happens during an update:
+1. **Backup** — all files being replaced are saved to `.claude/backups/v{old}-{timestamp}/`
+2. **Framework files** — agents, commands, skills, hooks, CLAUDE.md, status.js are replaced
+3. **New doc templates** — any new document templates are added to `docs/` (existing docs never touched)
+4. **State migration** — smart pipeline-aware migration:
+   - New fields/documents added via deep merge (user data always wins)
+   - New steps placed correctly in pipeline order:
+     - If user is past the step → auto-skipped (use `/reset <step>` to activate)
+     - If user hasn't reached it → added as `not_started` (naturally locked)
+     - If it's the natural next step → added as `not_started`, becomes `current_step`
+   - New documents in already-approved steps → warning shown (fill with `/update <doc>`)
+   - `current_step` recalculated to match new pipeline order
+   - Version-specific migrations run for edge cases
+5. **Config merge** — `.gitignore` gets new entries appended (existing entries preserved)
+6. **Action log** — the update event is logged to `actions.log`
+
+The `engine_version` field in `project-state.json` tracks which framework version the project uses.
+
+### Auto-skipped steps
+
+When a new step is auto-skipped during update, it gets:
+```json
+{
+  "status": "skipped",
+  "auto_skipped_by": "engine-update-to-v0.2.0"
+}
+```
+The `auto_skipped_by` field distinguishes engine-skipped steps from user-skipped steps (solo mode).
+To activate an auto-skipped step, run `/reset <step-name>`.
 
 ## Context Loading Pattern
 

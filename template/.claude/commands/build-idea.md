@@ -11,7 +11,7 @@ description: Fill 6 documents for phases 1-2 (Idea + Validation) using research 
 3. Verify `steps.research-idea.status` is `"approved"`. If not:
    - If `"completed"` — tell user: "Research is done but not approved. Run /review then /approve first."
    - If anything else — tell user: "Run /research-idea first."
-4. Verify research files exist: `research/competitors-raw.md`, `research/market-raw.md`, `research/audience-raw.md`. If missing — stop.
+4. Verify research files exist: `research/competitors-raw.md`, `research/market-raw.md`, `research/audience-raw.md`, `research/pricing-raw.md`. If missing — stop.
 
 ## Mark Step In Progress
 
@@ -75,7 +75,7 @@ Build these 6 documents in CASCADE ORDER (each feeds the next):
    ← From: market-research + customer-research
    → GO/NO-GO scorecard (market size, competition, differentiation, feasibility, revenue) 1-5 each
 
-BEFORE generating documents, ask the user clarifying questions (max 8, prefer closed A/B/C format).
+BEFORE generating documents, ask the user clarifying questions (max 6, prefer closed A/B/C format).
 Follow the question-strategy skill pattern: propose options based on research, don't ask open-ended.
 
 Questions to cover:

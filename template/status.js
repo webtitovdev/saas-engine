@@ -180,7 +180,8 @@ function findNext() {
 console.log('');
 const mode = state.mode || 'full';
 const modeLabel = mode === 'solo' ? ' (solo mode)' : '';
-console.log(`  ${BOLD}${CYAN}◆ ${projectName} — SaaS Engine${R}${GRAY}${modeLabel}${R}`);
+const engineVersion = state.engine_version || '0.1.0';
+console.log(`  ${BOLD}${CYAN}◆ ${projectName} — SaaS Engine${R} ${GRAY}v${engineVersion}${modeLabel}${R}`);
 console.log(`  ${GRAY}─────────────────────────────────────────${R}`);
 console.log('');
 

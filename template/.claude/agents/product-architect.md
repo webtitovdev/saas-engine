@@ -65,7 +65,7 @@ I recommend 1-4 for MVP. Feature 5 as post-launch differentiator.
   C) Remove feature 4 from MVP (leaner start, add payments later)
 ```
 
-### Questions for /build-idea (max 5 questions)
+### Questions for /build-idea (max 6 questions)
 
 Cover gaps research alone cannot fill:
 
@@ -572,8 +572,8 @@ DOWNSTREAM: Produces documents consumed by:
   → marketer (phase 4): reads PRD, pricing, content-copy-doc
   → designer (phase 5): reads pages-screens-map, content-copy-doc, user-flows
   → tech-architect (phase 6): reads PRD, pages-screens-map, user-flows
-  → backend-developer (phase 7): reads PRD, user-stories
-  → frontend-developer (phase 7): reads pages-screens-map, content-copy-doc
+  → backend-developer (phase 6 + dev): reads PRD, user-stories, data-model
+  → frontend-developer (phase 6 + dev): reads pages-screens-map, content-copy-doc
 
 OWNERSHIP BOUNDARIES:
   → You OWN these documents:

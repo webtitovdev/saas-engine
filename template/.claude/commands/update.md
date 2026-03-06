@@ -26,7 +26,41 @@ argument-hint: "[document-name e.g. prd or competitor-analysis]"
 
 ## Execution
 
-### For `snapshot` documents:
+### For documents with `needs_update` status:
+
+If the document's status in project-state.json is `"needs_update"`, this is a **cascade resolution** — not a user-initiated change.
+
+1. Identify the upstream document that triggered the cascade (check actions.log for the most recent `cascade_update` entry mentioning this document, or check which `depends_on` documents were recently modified).
+2. Read the upstream document's current content.
+3. Delegate to the owner agent with a special prompt:
+
+```
+Agent(subagent_type="{owner agent}", prompt="""
+This document was marked "needs_update" because an upstream dependency changed.
+
+Document to update: {path}
+Current content:
+{read full file}
+
+Changed upstream document: {upstream_path}
+Current upstream content:
+{read upstream file}
+
+Instructions:
+1. Compare what changed upstream with what this document currently says.
+2. If the upstream change DOES affect this document: patch the affected sections, preserve unaffected sections verbatim, increment minor version, update last_updated.
+3. If the upstream change does NOT affect this document: leave content unchanged, just note that the cascade was reviewed.
+4. Set status to "draft" in metablock (it will go through /review → /approve again).
+5. If THIS document's changes might affect further downstream docs, list them at the end.
+""")
+```
+
+After the agent finishes:
+- Set document status to `"draft"` in project-state.json.
+- Check if the agent identified further downstream impacts — if yes, run cascade on those too.
+- Tell user: "Document updated to reflect upstream changes. Run /review to inspect."
+
+### For `snapshot` documents (user-initiated):
 
 Ask user: "What needs to change in {document name}? Describe the update."
 

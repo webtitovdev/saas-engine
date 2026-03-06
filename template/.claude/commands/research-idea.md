@@ -66,6 +66,14 @@ Your deliverables — create these files in the `research/` directory:
    - Willingness to pay signals
    - Key quotes from real users (with sources)
 
+4. `research/pricing-raw.md` — Pricing research:
+   - Full tier breakdown per competitor (plan names, prices, limits, features)
+   - Credit card required for trial: Yes/No, trial length
+   - Annual vs monthly discount
+   - Pricing model: per-seat / flat / usage-based / tiered
+   - Category median price analysis
+   - Feature gating patterns (which features are paywalled)
+
 Rules:
 - Use web search extensively. Every claim needs a source.
 - Prefer primary sources: company websites, G2, Capterra, Crunchbase.
@@ -79,10 +87,11 @@ Rules:
 
 After the researcher agent completes:
 
-1. Check that all 3 files exist in `research/`:
+1. Check that all 4 files exist in `research/`:
    - `research/competitors-raw.md` — must contain at least 5 competitor entries
    - `research/market-raw.md` — must contain TAM/SAM/SOM section
    - `research/audience-raw.md` — must contain at least 2 user segments
+   - `research/pricing-raw.md` — must contain tier breakdown for at least 3 competitors
 
 2. If any file is missing or empty:
    - Log error: `[{timestamp}] [ERROR] research-idea validation failed | missing: {files} | agent: researcher`
@@ -96,10 +105,11 @@ After the researcher agent completes:
      - Set `documents.competitors-raw.status` = `"draft"`
      - Set `documents.market-raw.status` = `"draft"`
      - Set `documents.audience-raw.status` = `"draft"`
+     - Set `documents.pricing-raw.status` = `"draft"`
    - Append to `actions.log`:
      ```
      [{timestamp}] [COMMAND] /research-idea started | idea: "{first 50 chars of idea}"
-     [{timestamp}] [AGENT] researcher completed | files: 3 | step: research-idea
+     [{timestamp}] [AGENT] researcher completed | files: 4 | step: research-idea
      [{timestamp}] [STATE] step research-idea: in_progress → completed
      ```
 
@@ -113,6 +123,7 @@ Research files created:
   ✓ research/competitors-raw.md  — {N} competitors found
   ✓ research/market-raw.md       — TAM/SAM/SOM estimated
   ✓ research/audience-raw.md     — {N} segments identified
+  ✓ research/pricing-raw.md      — {N} pricing models analyzed
 
 Key findings:
   • Top competitor: {name} ({pricing})

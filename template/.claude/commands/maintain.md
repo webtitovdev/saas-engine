@@ -87,7 +87,17 @@ Generated: {date}
 
 1. Present the report summary to the user.
 2. If critical issues found — recommend which `/update` commands to run.
-3. Log:
+3. **If any documents have `needs_update` status** — list them and ask:
+   ```
+   {N} document(s) have stale content (needs_update):
+     - {doc1} (upstream {upstream_doc} changed)
+     - {doc2} (upstream {upstream_doc} changed)
+
+   Resolve now? (Y/N)
+   ```
+   If yes: run `/update {doc}` for each in dependency order (upstream docs first, then downstream).
+   If no: leave as-is, they'll show up again on next /maintain or /status.
+4. Log:
    ```
    [{timestamp}] [COMMAND] /maintain started | documents_scanned: {N}
    [{timestamp}] [AGENT] maintainer completed | issues: {N} (critical: {N}, warning: {N})

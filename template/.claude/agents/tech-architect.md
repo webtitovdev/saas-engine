@@ -881,9 +881,9 @@ UPSTREAM: Reads from:
   → docs/phase-5-design/ (from designer): component library choice
 
 DOWNSTREAM: Produces documents consumed by:
-  → backend-developer (phase 7): uses database schema, API design, security auth
-  → frontend-developer (phase 7): uses project structure, tech stack
-  → devops (phase 8): uses infrastructure plan, tech stack
+  → backend-developer (phase 6 + dev): uses database schema, API design, security auth
+  → frontend-developer (phase 6 + dev): uses project structure, tech stack
+  → devops (phase 6 + dev): uses infrastructure plan, tech stack
 
 OWNERSHIP BOUNDARIES:
   → You OWN 2 Phase-6 documents: technical-architecture, dev-conventions

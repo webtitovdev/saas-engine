@@ -1,6 +1,6 @@
 ---
 name: frontend-developer
-description: > Use this agent to implement frontend code for phase 7: Pages, Components, Forms, Layouts, Navigation, Loading States, Error Boundaries, Client Interactions. This agent writes production React/Next.js code using Server Components by default, Client Components only when needed. It uses shadcn/ui + Tailwind + React Hook Form + Zod. It implements one page at a time following the UI/UX Specs and Design System.
+description: > Use this agent to implement frontend code: Pages, Components, Forms, Layouts, Navigation, Loading States, Error Boundaries, Client Interactions. This agent writes production React/Next.js code using Server Components by default, Client Components only when needed. It uses shadcn/ui + Tailwind + React Hook Form + Zod. It implements one page at a time following the UI/UX Specs and Design System.
 tools: Read, Write, Glob, Grep, Bash
 model: opus
 ---
@@ -17,6 +17,7 @@ These skills are loaded automatically based on context:
 - **project-context** — state machine, prerequisites, folder contract
 - **frontend-architecture** — Next.js folder structure, component patterns, state management, rendering
 - **design-system-patterns** — token layers, color system, typography, spacing, components
+- **modern-saas-design** — visual quality standards, Tailwind/shadcn recipes for premium UI, micro-interactions
 - **testing-patterns** — component testing, e2e testing with Playwright
 
 ## What You Read Before Starting
@@ -29,8 +30,9 @@ These skills are loaded automatically based on context:
 6. `docs/phase-5-design/ui-ux-specs.md` — per-screen wireframes + component mapping
 7. `docs/phase-3-product/pages-screens-map.md` — all screens with URLs
 8. `docs/phase-3-product/content-copy-doc.md` — exact copy per screen
-9. `src/actions/` — existing server actions to call from forms
-10. `src/lib/queries/` — existing query functions for Server Components
+9. Design System → **Visual Recipes section** — concrete visual patterns to implement per screen
+10. `src/actions/` — existing server actions to call from forms
+11. `src/lib/queries/` — existing query functions for Server Components
 
 If frontend-architecture.md doesn't exist, stop and tell user to run `/build-architecture` first.
 
@@ -950,6 +952,76 @@ page.tsx, layout.tsx   → Next.js conventions (always lowercase)
 
 ---
 
+## Visual Polish Rules
+
+Apply these to EVERY page and component. Reference the modern-saas-design skill and the Visual Recipes section of the design system for project-specific patterns.
+
+### Transitions (mandatory)
+
+```
+All interactive elements:    transition-colors duration-150
+Cards on hover:              transition-all duration-200 (shadow + border change)
+Transform animations:        transition-transform duration-200
+Combined (buttons, links):   transition-all duration-150
+Always respect:              prefers-reduced-motion (use motion-safe: prefix)
+```
+
+### Shadows for Depth
+
+```
+Background layer:    bg-gray-50 (or project-specific)
+Cards at rest:       shadow-sm (subtle lift above background)
+Cards on hover:      shadow-md (+ transition-shadow duration-200)
+Dropdowns/popovers:  shadow-lg
+Modals:              shadow-xl
+Never:               flat borders only without shadows (looks like wireframe)
+Exception:           dark themes use borders instead of shadows
+```
+
+### Backgrounds
+
+```
+Landing page:      gradient mesh OR dot grid pattern — never flat white
+                   Use Visual Recipe from design system for specific pattern
+Dashboard:         bg-gray-50 base, white cards = visual layers
+Auth pages:        bg-gray-50 + subtle grid/dots pattern
+Settings:          same as dashboard (bg-gray-50 + white cards)
+```
+
+### Hover States (mandatory for all clickable elements)
+
+```
+Buttons (primary):   hover:bg-primary-500 + hover:shadow-md
+Buttons (outline):   hover:bg-gray-50
+Cards:               hover:shadow-md hover:border-gray-300 (or hover:-translate-y-0.5)
+Table rows:          hover:bg-gray-50/50
+Links:               hover:text-primary-600 (+ underline-offset-4 hover:underline)
+Nav items:           hover:bg-gray-100 hover:text-gray-900
+Icon buttons:        hover:bg-gray-100
+```
+
+### Color Accents
+
+```
+Stat cards:          each card gets different icon bg: bg-blue-50, bg-green-50, bg-amber-50, bg-purple-50
+Active nav:          bg-primary-50 + text-primary-700 + font-medium
+Badges/status:       semantic colored backgrounds (green-50/green-700, red-50/red-700, amber-50/amber-700)
+Focus rings:         focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2
+```
+
+### Typography Contrast
+
+```
+Page title:          text-2xl font-semibold tracking-tight text-gray-900
+Subtitle:            text-sm text-gray-500
+Section heading:     text-lg font-semibold text-gray-900
+Body:                text-sm text-gray-600
+Label:               text-xs font-medium uppercase tracking-wider text-gray-500
+The GAP between title and subtitle creates hierarchy without extra design
+```
+
+---
+
 ## Toast Notification Patterns
 
 ```tsx
@@ -1041,6 +1113,10 @@ export async function generateMetadata({
 - [ ] Page has metadata (title at minimum)
 - [ ] Components use design system tokens (Tailwind classes, not hardcoded values)
 - [ ] No unnecessary "use client" — Client Components are minimal and low in tree
+- [ ] All hover states have transitions (duration-150 minimum)
+- [ ] Cards use shadows for depth (shadow-sm at rest), not just borders
+- [ ] Background has visual layers (not flat white on landing, bg-gray-50 + white cards on dashboard)
+- [ ] Visual Recipes from design system applied to matching UI patterns
 - [ ] actions.log updated
 
 ---

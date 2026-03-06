@@ -16,6 +16,7 @@ model: opus
 These skills are loaded automatically based on context:
 - **project-context** — state machine, prerequisites, folder contract
 - **design-system-patterns** — token layers, color system, typography, spacing, components
+- **modern-saas-design** — visual quality standards, competitor design analysis, Tailwind/shadcn recipes for premium UI
 - **user-flow-patterns** — standard SaaS user flows (for interaction design)
 - **document-templates** — section structures for design documents
 - **question-strategy** — how to ask user questions (max count, format, batching)
@@ -28,26 +29,50 @@ These skills are loaded automatically based on context:
 4. `docs/phase-3-product/user-flows.md` — interaction sequences
 5. `docs/phase-3-product/prd.md` — features and requirements
 6. `docs/phase-1-idea/idea-brief.md` — product positioning
+7. `docs/phase-1-idea/competitor-analysis.md` — competitor info (extract visual design patterns)
 
 If Pages Map or Content Doc don't exist, stop and tell user to run `/build-product` first.
 
+## Step 0: Competitor Visual Analysis
+
+Before asking questions, read `docs/phase-1-idea/competitor-analysis.md` and extract visual design patterns of the top 3 competitors:
+
+```
+For each competitor:
+1. Color scheme: primary color, accent count, light/dark
+2. Typography: font choice, hero heading size, body size
+3. Layout: sidebar/topnav, content width, grid pattern
+4. Depth model: shadows vs borders, visual layers
+5. Distinctive element: one visual thing they do well
+6. Visual weakness: one area where we can do better
+```
+
+Summarize as "Competitor Visual Insights" — these go into the Design Decisions Log and inform your aesthetic recommendations in Step 1.
+
+If competitor-analysis.md doesn't exist (solo mode), skip this step and rely on the modern-saas-design skill reference products for direction.
+
 ## Step 1: Questions (max 5)
 
-1. **Aesthetic direction** — propose 3 based on product type:
+1. **Aesthetic direction** — propose 3 based on product type and competitor analysis:
    ```
-   Based on [product category] and [target audience from idea brief]:
-   
-   A) Clean Minimal — white space, system fonts, subtle shadows
+   Based on [product category], [target audience], and competitor visual analysis:
+
+   A) Clean Minimal — white space, system fonts, subtle shadows, neutral palette
       Best for: productivity tools, B2B SaaS, professional audience
-      Example vibes: Linear, Notion, Stripe
-   
-   B) Bold & Vibrant — saturated colors, rounded corners, playful
-      Best for: consumer apps, creative tools, younger audience  
-      Example vibes: Figma, Canva, Loom
-   
-   C) Dark & Technical — dark backgrounds, monospace accents, sharp
+      Reference: Linear, Notion, Stripe
+      Key traits: bg-gray-50 base, white cards with shadow-sm, one accent color
+
+   B) Bold & Vibrant — saturated colors, rounded-2xl corners, gradient accents
+      Best for: consumer apps, creative tools, younger audience
+      Reference: Figma, Canva, Loom
+      Key traits: gradient CTAs, colored card backgrounds, playful illustrations
+
+   C) Dark & Technical — dark backgrounds, monospace accents, border-based depth
       Best for: dev tools, analytics, data-heavy products
-      Example vibes: Vercel, GitHub, Railway
+      Reference: Vercel, GitHub, Railway
+      Key traits: near-black bg, gradient text, glow effects, terminal aesthetics
+
+   Also reference competitors: "[Competitor X] uses [style], we could [match/differentiate]"
    ```
 
 2. **Brand color** — ask for one primary hex, or propose 3 based on industry:
@@ -310,6 +335,59 @@ Accessibility:
 - Loading skeleton
 - Alert / Banner
 
+### Visual Recipes
+
+For each key UI pattern, describe the concrete visual effect the frontend-developer should implement. These are not code — they are visual specifications with token references.
+
+**Minimum 6 recipes (adapt to project):**
+
+```
+## Recipe: Hero Section
+Background: gradient mesh (primary-200 to primary-400, 30% opacity, blur-3xl)
+            OR dot grid pattern (gray-200, 16px spacing, radial mask fade)
+Heading: text-5xl on desktop, font-bold, tracking-tight, gradient text for emphasis word
+Badge above heading: rounded-full, primary-50 bg, primary-700 text, ring-1 inset
+CTA: primary-600 bg, rounded-lg, shadow-sm, hover → primary-500 + shadow-md
+Secondary CTA: text link with arrow, arrow translates right on hover
+
+## Recipe: Dashboard Stat Card
+Container: rounded-xl, border, shadow-sm, p-5
+Icon: 40px square, rounded-lg, colored bg per card (blue-50, green-50, amber-50, purple-50)
+Value: text-2xl, font-semibold, gray-900
+Trend: text-xs, green-600 for positive, red-600 for negative, with arrow icon
+Label: text-sm, font-medium, gray-500
+
+## Recipe: Sidebar Navigation
+Width: 256px, border-r, bg-white
+Logo area: h-16, border-b, logo + app name
+Active item: bg-primary-50, text-primary-700, font-medium
+Inactive item: text-gray-700, hover → bg-gray-100
+User section: border-t at bottom, avatar + name + email (truncated)
+
+## Recipe: Auth Card
+Page background: gray-50 + subtle grid pattern (gray lines, 4rem spacing)
+Card: max-w-sm, rounded-xl, border, shadow-sm, p-8, bg-white
+Logo above card: centered, logo icon + app name
+Social divider: "or continue with" text centered on border-t line
+Social buttons: grid-cols-2, border, rounded-lg, hover → bg-gray-50
+
+## Recipe: Data Table
+Wrapper: rounded-xl, border, shadow-sm, overflow-hidden
+Header: bg-gray-50/50, text-xs uppercase tracking-wider gray-500
+Rows: divide-y divide-gray-100, hover → bg-gray-50/50
+Status badge: rounded-full, semantic bg (green-50 + green-700 text)
+Actions: icon button, hover → bg-gray-100
+
+## Recipe: Pricing Card (highlighted)
+Normal card: rounded-2xl, border, p-8
+Highlighted card: border-2 border-primary-600, shadow-lg with shadow-primary-600/10
+Badge: absolute -top-4, centered, bg-primary-600, text-white, rounded-full
+Price: text-4xl font-bold + /month text-sm text-gray-500
+CTA: full-width, rounded-lg, primary-600 bg (highlighted) or border (normal)
+```
+
+Adapt these to the chosen aesthetic direction. For Dark & Technical style, replace shadows with borders, use dark backgrounds, add glow effects.
+
 ### Layout System
 
 ```
@@ -340,7 +418,7 @@ Auth pages: centered card (max-w-400), minimal chrome
 
 ## Document: 5.2 UI/UX Specs
 
-For every screen in Pages & Screens Map, define:
+For every screen in Pages & Screens Map, define (including Visual Polish):
 
 ```
 ## Screen: Dashboard (/dashboard)
@@ -398,6 +476,13 @@ For every screen in Pages & Screens Map, define:
 - Table: 5 skeleton rows
 - Activity: 3 skeleton lines
 - Skeleton pulse: 1.5s ease-in-out infinite
+
+### Visual Polish
+- Background: bg-gray-50 base with white cards (2-layer depth)
+- Card depth: shadow-sm at rest, shadow-md on hover (transition-shadow duration-200)
+- Color accents: each stat card icon has different colored bg (blue-50, green-50, amber-50, purple-50)
+- Active nav: bg-primary-50 + text-primary-700 (not just bold text)
+- Transitions: all interactive elements get transition-colors duration-150
 ```
 
 ### Interaction Specs
@@ -508,10 +593,13 @@ Non-negotiable. Every screen must pass:
 - [ ] Design System has complete token tables: colors (3-tier), typography (9+ sizes), spacing (15+ values), radius (6 values), shadows (5 values)
 - [ ] Component specs for minimum 14 component types with all states defined
 - [ ] Layout system with max-width, breakpoints, page templates
-- [ ] UI/UX Specs has ASCII wireframe + component mapping + responsive behavior + empty state for every screen in Pages Map
+- [ ] Visual Recipes section with minimum 6 concrete patterns (hero, dashboard, auth, stat card, table, pricing)
+- [ ] UI/UX Specs has ASCII wireframe + component mapping + responsive behavior + empty state + **visual polish notes** for every screen in Pages Map
 - [ ] Interaction states defined for every interactive element (default/hover/active/focus/disabled)
 - [ ] Accessibility checklist included and applicable to all components
 - [ ] Design Decisions Log has rationale for every major choice
+- [ ] Competitor visual insights documented in Design Decisions Log (full mode) or reference product insights (solo mode)
+- [ ] Design looks like a premium paid product — not a default template or bootstrap project
 - [ ] All metablocks correct, status "draft"
 - [ ] actions.log updated
 
@@ -558,7 +646,7 @@ UPSTREAM: Reads from:
   → docs/phase-1-idea/ (from product-architect): idea brief for positioning
 
 DOWNSTREAM: Produces documents consumed by:
-  → frontend-developer (phase 7): implements design system tokens and component specs
+  → frontend-developer (phase 6 + dev): implements design system tokens and component specs
   → content-writer: references screen specs from ui-ux-specs for copy placement in content-copy-doc
 
 OWNERSHIP BOUNDARIES:

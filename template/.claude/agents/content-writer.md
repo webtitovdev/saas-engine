@@ -301,7 +301,7 @@ FEATURE LIST RULES:
 ```
 FORMAT: Question in customer's voice → answer in your voice
 
-MINIMUM 8 QUESTIONS:
+5-7 QUESTIONS (pick from this pool based on product):
   1. What is [product]? (for organic search)
   2. How does pricing work? (remove objection)
   3. Is there a free plan? (remove objection)
@@ -755,7 +755,7 @@ UPSTREAM: Reads from:
   → docs/phase-5-design/ (from designer) — screens where copy goes
 
 DOWNSTREAM: Produces final copy consumed by:
-  → frontend-developer (phase 7): implements all user-facing text
+  → frontend-developer (phase 6 + dev): implements all user-facing text
   → designer (phase 5): may reference for component content specs
 
 OWNERSHIP BOUNDARIES:

@@ -53,6 +53,13 @@ For each document in the review set, present it to the user:
 - Move to next document.
 
 ### On [E] Edit
+
+**Frozen document guard:** If the document type is `frozen` (check metablock `type` field):
+- Warn: "⚠ This is a frozen document ({document name}). Editing it will trigger cascade updates to all downstream documents. This is a significant change — are you sure? (Y/N)"
+- Look up downstream docs from cascade-logic skill and show count: "This will mark {N} downstream documents as needs_update."
+- If user declines, return to the action menu.
+- If user confirms, proceed with the edit and apply cascade after (same as /update does for frozen docs).
+
 - Ask user: "What should I change? Describe the edit."
 - Read user's feedback.
 - Apply the edit to the document (use the appropriate agent if needed):

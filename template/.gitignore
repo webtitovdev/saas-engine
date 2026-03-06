@@ -41,6 +41,9 @@ coverage/
 # supabase local
 supabase/.temp/
 
+# engine backups (created by update)
+.claude/backups/
+
 # misc
 *.tsbuildinfo
 next-env.d.ts

@@ -51,6 +51,19 @@ To switch to full pipeline later: `/reset research-idea`.
 | `/feature <desc>` | Full feature cycle: spec → update docs → plan tasks → ready for /dev |
 | `/quick-start "desc"` | Solo mode: skip research/marketing, go straight to PRD |
 | `/maintain` | Audit all documents for staleness, security, consistency |
+| `/validate` | Check state integrity and auto-fix inconsistencies |
+| `/upgrade` | Check engine version and show update instructions |
+
+## Updating the framework
+
+To update agents, commands, skills, and other framework files to the latest version:
+
+```bash
+npx create-saas-project@latest update           # apply update
+npx create-saas-project@latest update --dry-run  # preview changes
+```
+
+Your documentation (`docs/`), source code (`src/`), research data (`research/`), and project state are never touched. A backup is saved to `.claude/backups/` before each update. Run `/upgrade` for details.
 
 ## Rules
 
@@ -79,15 +92,15 @@ Step 8 (dev) is organized into 6 phases. Use `/dev --phase <name>` to work phase
 ```
 .claude/
   agents/          10 AI agent system prompts (never modify at runtime)
-  commands/        20 slash commands
-  skills/          19 knowledge bases (loaded automatically by description matching)
+  commands/        22 slash commands
+  skills/          20 knowledge bases (loaded automatically by description matching)
   state/
     project-state.json   single source of truth
     logs/actions.log     append-only action log
     development-plan.md  task list (created in step 7)
   hooks.json       post-tool-use hooks (auto-log, auto-format)
   mcp.json         MCP server configuration
-docs/              39 document templates organized by phase (1-9), plus 4 special tracked files
+docs/              39 document templates organized by phase (1-9), plus 5 special tracked files (4 research + development-plan)
 research/          raw web research data
 exports/           generated summaries (created by /export)
 src/               source code (populated during /dev)
@@ -112,6 +125,6 @@ src/               source code (populated during /dev)
 
 ## Skills
 
-19 knowledge bases in `.claude/skills/`. They are loaded automatically based on description matching — no need to read them manually.
+20 knowledge bases in `.claude/skills/`. They are loaded automatically based on description matching — no need to read them manually.
 
-Key skills: project-context, document-templates, document-lifecycle, cascade-logic, question-strategy, web-research, market-analysis, competitor-analysis, pricing-patterns, landing-page-patterns, saas-marketing-channels, design-system-patterns, user-flow-patterns, frontend-architecture, database-design, api-design, infrastructure-patterns, security-checklist, testing-patterns.
+Key skills: project-context, document-templates, document-lifecycle, cascade-logic, question-strategy, web-research, market-analysis, competitor-analysis, pricing-patterns, landing-page-patterns, saas-marketing-channels, design-system-patterns, modern-saas-design, user-flow-patterns, frontend-architecture, database-design, api-design, infrastructure-patterns, security-checklist, testing-patterns.

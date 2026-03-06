@@ -204,7 +204,7 @@ Run /dev to continue, or /dev {specific_id} for a different task.
 
 ## Auto Mode
 
-If user runs `/dev --auto` or the plan has `auto_mode: true`:
+If user runs `/dev --auto`:
 - Skip confirmation prompt
 - After each task, immediately pick the next pending task
 - Continue until: error, all tasks done, or user interrupts (Ctrl+C)
