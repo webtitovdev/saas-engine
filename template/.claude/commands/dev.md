@@ -1,6 +1,6 @@
 ---
 description: Execute next pending development task from the plan. Pass task ID to run specific task, or use --phase to work phase by phase.
-argument-hint: "[task_id e.g. B-003] [--phase setup|database|backend|frontend|content|launch] [--auto] [--parallel]"
+argument-hint: "[task_id e.g. B-003] [--phase setup|database|backend|frontend|content|launch] [--auto] [--parallel] [--no-tests] [--review]"
 ---
 
 # /dev $ARGUMENTS
@@ -167,14 +167,96 @@ After the agent completes, verify acceptance criteria:
 - On skip: mark as `"skipped"` — may block downstream tasks
 - On manual: mark as `"done"` — user takes responsibility
 
+## Test Generation (after task completion)
+
+After a task passes validation and is marked "done", automatically generate tests — unless `--no-tests` flag is set.
+
+**Skip conditions** (no tests generated):
+- `$ARGUMENTS` contains `--no-tests`
+- Task category is SETUP, DEPLOY, or CONFIG (infrastructure tasks, not testable code)
+- Task only created/modified non-code files (markdown, config, YAML)
+
+**If tests should be generated:**
+
+```
+Agent(subagent_type="test-writer", prompt="""
+Generate tests for the code just implemented.
+
+Task: {task_id} — {task description}
+Category: {category}
+Files created/modified:
+{file_list from agent output — one per line}
+
+Instructions:
+1. Read each source file to understand what it does
+2. Determine test type per file (unit / integration / component / e2e)
+3. Write co-located tests next to source files
+4. Write e2e tests in tests/e2e/ for critical flows (auth, billing)
+5. Run tests after writing: npm run test -- {test_file}
+6. If tests fail due to test code issues, fix them
+7. Do NOT modify source code — only create test files
+
+Read docs/phase-6-architecture/dev-conventions.md for test config.
+""")
+```
+
+After test generation, show test summary:
+```
+Tests: {test_count} tests in {file_count} files ({pass_count} passed)
+```
+
+If test generation fails or tests don't pass, show warning but do NOT block task completion:
+```
+⚠ Test generation: {issue}. Tests may need manual review.
+```
+
+## Code Review (security-critical tasks)
+
+After tests are generated (or skipped), automatically run code review for security-critical task categories:
+
+**Auto-review categories**: AUTH, BILLING, any task with "security" or "permission" in its description.
+
+**Manual trigger**: `/dev --review` runs review for every task, not just security-critical ones.
+
+```
+Agent(subagent_type="code-reviewer", prompt="""
+Review the code changes from task {task_id}.
+
+Files created/modified:
+{file_list}
+
+Check against:
+- docs/phase-6-architecture/dev-conventions.md
+- docs/phase-6-architecture/security-privacy-doc.md
+- OWASP security checklist
+
+Focus on CRITICAL issues only for auto-review.
+Report findings by severity: CRITICAL / WARNING / SUGGESTION.
+""")
+```
+
+**If CRITICAL issues found:**
+- Show issues to user
+- Ask: "Fix critical issues? (F = fix / I = ignore / S = skip review)"
+- On Fix: delegate to the original task agent with fix instructions, then re-review
+- On Ignore: log that user acknowledged the issue
+- On Skip: continue without review
+
+**If no CRITICAL issues:**
+- Show one-line summary: "Code review: clean ({warning_count} warnings, {suggestion_count} suggestions)"
+
 ## State Update & Logging
 
 1. Update `development-plan.md`: set task status to `"done"` with timestamp.
-2. If this was the LAST task: update `project-state.json` → `steps.dev.status = "completed"`.
-3. Append to `actions.log`:
+2. If tests were generated: log test files and results.
+3. If code review ran: log findings summary.
+4. If this was the LAST task: update `project-state.json` → `steps.dev.status = "completed"`.
+5. Append to `actions.log`:
    ```
    [{timestamp}] [COMMAND] /dev {task_id} started | agent: {agent}
    [{timestamp}] [AGENT] {agent} completed task {task_id} | files: {N} | duration: ~{N}min
+   [{timestamp}] [TESTS] {test_count} tests generated for {task_id} | passed: {pass_count}/{test_count}
+   [{timestamp}] [REVIEW-CODE] task {task_id} reviewed | critical: {N} | warnings: {N}
    [{timestamp}] [STATE] task {task_id}: pending → done
    ```
 
@@ -193,6 +275,9 @@ Acceptance criteria:
   ✓ Migration runs successfully
   ✓ Table exists with correct columns
   ✓ Index on email (unique)
+
+Tests: {test_count} tests in {file_count} files (all passed)
+Review: clean (0 critical, 2 warnings)
 
 Phase: {current phase name} — {phase_done}/{phase_total} tasks
 Progress: {done}/{total} tasks ({percent}%)

@@ -53,6 +53,9 @@ To switch to full pipeline later: `/reset research-idea`.
 | `/maintain` | Audit all documents for staleness, security, consistency |
 | `/validate` | Check state integrity and auto-fix inconsistencies |
 | `/upgrade` | Check engine version and show update instructions |
+| `/review-code [--diff\|--task\|--full]` | Review source code for security, quality, architecture |
+| `/fix-ci [error\|--last]` | Auto-diagnose and fix CI/CD failures |
+| `/deploy [--check\|--status\|--provider]` | Deploy to production/staging with health checks |
 
 ## Updating the framework
 
@@ -91,8 +94,8 @@ Step 8 (dev) is organized into 6 phases. Use `/dev --phase <name>` to work phase
 
 ```
 .claude/
-  agents/          10 AI agent system prompts (never modify at runtime)
-  commands/        22 slash commands
+  agents/          12 AI agent system prompts (never modify at runtime)
+  commands/        25 slash commands
   skills/          20 knowledge bases (loaded automatically by description matching)
   state/
     project-state.json   single source of truth
@@ -108,7 +111,7 @@ src/               source code (populated during /dev)
 
 ## Agents
 
-10 specialized agents. Each owns specific documents and has relevant skills loaded automatically.
+12 specialized agents. Each owns specific documents and has relevant skills loaded automatically.
 
 | Agent | Key role |
 |-------|---------|
@@ -122,6 +125,8 @@ src/               source code (populated during /dev)
 | frontend-developer | Components, pages, client code |
 | devops | Deploy, infra, CI/CD, security |
 | maintainer | Doc audits, changelog, issues |
+| test-writer | Auto-generates tests after /dev tasks |
+| code-reviewer | Security/quality review of generated code |
 
 ## Skills
 

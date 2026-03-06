@@ -238,6 +238,190 @@ Before you need to scale (do during growth stage):
 □ Load testing before major launches (k6 or Artillery)
 ```
 
+## CI Error Patterns & Auto-fix Strategies
+
+Reference for `/fix-ci` command and devops agent when diagnosing CI failures.
+
+### Error Classification Table
+
+| CI Step | Error Pattern | Category | Auto-fix Strategy |
+|---------|--------------|----------|-------------------|
+| `tsc --noEmit` | `error TS2345`, `Type 'X' is not assignable` | TYPE_ERROR | Read file at line, fix type annotation or add assertion |
+| `tsc --noEmit` | `error TS2304: Cannot find name` | TYPE_ERROR | Add missing import or type declaration |
+| `tsc --noEmit` | `error TS7006: Parameter implicitly has 'any'` | TYPE_ERROR | Add explicit type annotation |
+| `eslint .` | `error  rule-name` | LINT_ERROR | `npx eslint --fix {file}`, then manual for remaining |
+| `eslint .` | `no-unused-vars` | LINT_ERROR | Remove unused import or prefix with `_` |
+| `eslint .` | `react-hooks/exhaustive-deps` | LINT_ERROR | Add dependency or add eslint-disable with justification |
+| `vitest run` | `FAIL`, `AssertionError` | TEST_FAILURE | Read test + source, determine if test or source is wrong |
+| `vitest run` | `Cannot find module` | TEST_FAILURE | Fix import path in test file |
+| `next build` | `Module not found` | BUILD_ERROR | Fix import path or install missing package |
+| `next build` | `You're importing a component that needs` | BUILD_ERROR | Add `'use client'` directive or move to server component |
+| `next build` | `Dynamic server usage` | BUILD_ERROR | Add `export const dynamic = 'force-dynamic'` |
+| `prisma validate` | `Error validating` | SCHEMA_ERROR | Fix schema.prisma syntax |
+| `npm ci` | `ERESOLVE`, `peer dep` | DEP_ERROR | `rm package-lock.json && npm install` |
+| `prettier --check` | `Code style issues` | FORMAT_ERROR | `npx prettier --write .` (always works) |
+| `playwright test` | `Timeout`, `locator.click` | E2E_FAILURE | Increase timeout or update selector |
+
+### Fix Priority Order
+
+When CI log has multiple errors, fix in this order:
+1. DEP_ERROR — can't build without dependencies
+2. SCHEMA_ERROR — can't generate types without valid schema
+3. TYPE_ERROR — most common, often cascading
+4. BUILD_ERROR — may be caused by type errors (fix types first)
+5. LINT_ERROR — often auto-fixable
+6. FORMAT_ERROR — always auto-fixable
+7. TEST_FAILURE — fix after source code is correct
+8. E2E_FAILURE — fix last (depends on everything else)
+
+### Verification Commands
+
+After applying a fix, run the same CI step locally:
+```bash
+TYPE_ERROR:   npx tsc --noEmit
+LINT_ERROR:   npm run lint
+TEST_FAILURE: npm run test -- --run
+BUILD_ERROR:  npm run build
+SCHEMA_ERROR: npx prisma validate
+DEP_ERROR:    npm ci
+FORMAT_ERROR: npx prettier --check .
+E2E_FAILURE:  npx playwright test {specific_file}
+```
+
+## Deployment CLI Reference
+
+Reference for `/deploy` command. CLI commands per hosting provider.
+
+### Vercel
+
+```bash
+# Install
+npm i -g vercel
+
+# Auth (first time)
+vercel login
+
+# Link to existing project
+vercel link
+
+# Deploy preview
+vercel
+
+# Deploy production
+vercel --prod
+
+# Set environment variables
+vercel env add KEY production        # interactive
+echo "value" | vercel env add KEY production  # non-interactive
+
+# List deployments
+vercel ls --limit 5
+
+# View logs
+vercel logs {deployment-url}
+
+# Rollback
+vercel rollback
+
+# Domain management
+vercel domains add example.com
+vercel domains ls
+```
+
+### Railway
+
+```bash
+# Install
+npm i -g @railway/cli
+
+# Auth
+railway login
+
+# Link project
+railway link
+
+# Deploy
+railway up
+
+# Set variables
+railway variables set KEY=VALUE
+
+# Status
+railway status
+
+# Logs
+railway logs
+
+# Rollback
+railway rollback
+
+# Open dashboard
+railway open
+```
+
+### Fly.io
+
+```bash
+# Install
+curl -L https://fly.io/install.sh | sh
+
+# Auth
+fly auth login
+
+# Create app (first time)
+fly launch --no-deploy
+
+# Deploy
+fly deploy
+
+# Set secrets
+fly secrets set KEY=VALUE
+
+# Status
+fly status
+
+# Logs
+fly logs
+
+# Releases
+fly releases
+
+# Scale
+fly scale count 2
+fly scale vm shared-cpu-1x
+
+# Open app
+fly open
+```
+
+### Pre-deploy Checklist (programmatic)
+
+```bash
+# Build passes
+npm run build
+
+# Types pass
+npx tsc --noEmit
+
+# Tests pass
+npm run test -- --run
+
+# Schema valid
+npx prisma validate
+
+# No pending migrations
+npx prisma migrate status
+
+# Health endpoint exists
+test -f src/app/api/health/route.ts
+
+# Env template exists
+test -f .env.example
+
+# Working tree clean
+test -z "$(git status --porcelain)"
+```
+
 ## Anti-Patterns
 
 - Deploying to production manually (always use CI/CD)

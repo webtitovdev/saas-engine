@@ -1,6 +1,6 @@
 # create-saas-project
 
-Multi-agent framework that turns Claude Code into a team of 10 AI specialists. One `npx` command scaffolds 90+ files — agents, skills, commands, document templates, and a state machine. Then you type `/research-idea` and the pipeline takes you from raw idea to deployed product.
+Multi-agent framework that turns Claude Code into a team of 12 AI specialists. One `npx` command scaffolds 90+ files — agents, skills, commands, document templates, and a state machine. Then you type `/research-idea` and the pipeline takes you from raw idea to deployed product.
 
 ```bash
 npx create-saas-project my-app
@@ -252,20 +252,24 @@ Generates a 6-phase task plan with dependencies and acceptance criteria. Typical
 
 ### Step 8: `/dev`
 
-**Agents:** backend-developer, frontend-developer, devops, content-writer
+**Agents:** backend-developer, frontend-developer, devops, content-writer, test-writer, code-reviewer
 **Prerequisite:** plan-development approved
 **Modes:**
 - `/dev` — one task at a time (interactive)
 - `/dev --auto` — all tasks sequentially (hands-off)
 - `/dev --parallel` — up to 3 tasks simultaneously
 - `/dev --phase setup` — work phase by phase (setup → database → backend → frontend → content → launch)
+- `/dev --no-tests` — skip automatic test generation
+- `/dev --review` — run code review on every task (not just security-critical)
 
 For each task:
 1. Shows task details and acceptance criteria
 2. Delegates to the assigned agent with full project context
 3. Agent writes code in `src/`
 4. Validates: lint, type check, tests, AC mapping
-5. Marks task as done, picks next
+5. **Test generation**: test-writer creates unit/integration/e2e tests for the implemented code
+6. **Code review**: code-reviewer checks security/quality (auto for auth/billing tasks, manual via `--review`)
+7. Marks task as done, picks next
 
 Progress shows both overall and per-phase completion. Run `/dev B-003` for a specific task.
 
@@ -341,6 +345,18 @@ Checks project state integrity and auto-fixes unambiguous inconsistencies: docum
 ### `/upgrade`
 
 Shows the current engine version and instructions for updating the framework. The actual update runs from the terminal via `npx create-saas-project@latest update`.
+
+### `/review-code [--diff | --task B-003 | --full | file paths...]`
+
+Reviews source code for security, quality, and architecture issues. Uses the code-reviewer agent to scan for OWASP vulnerabilities, type safety issues, missing error handling, convention violations, and performance problems. Each finding has a severity level: CRITICAL (must fix), WARNING (should fix), SUGGESTION (optional). Can auto-fix critical issues by delegating to the appropriate dev agent.
+
+### `/fix-ci [error text | --last] [--commit] [--push]`
+
+Auto-diagnoses and fixes CI/CD pipeline failures. Paste the error output or use `--last` to fetch the latest failed GitHub Actions run. Classifies the error (TypeScript, lint, test, build, schema, dependency, format), delegates the fix to the appropriate agent, verifies locally, and optionally commits + pushes. Handles multiple errors in priority order.
+
+### `/deploy [--check | --status | --provider vercel|railway|fly | --env production|staging]`
+
+Deploys the application to production or staging. `--check` runs pre-deploy verification without deploying (build, types, tests, env vars, health endpoint). `--status` shows current deployments. Default: runs checks, confirms with user, deploys via provider CLI, runs health check, reports result. Supports rollback if health check fails.
 
 ## State machine
 
@@ -445,7 +461,7 @@ Phase 7-9: Post-launch (filled via /update, /log, /maintain, /add-feature)
 ```
 my-app/
 ├── .claude/
-│   ├── agents/                         # 10 AI agent system prompts
+│   ├── agents/                         # 12 AI agent system prompts
 │   │   ├── researcher.md               #   web research, data collection
 │   │   ├── product-architect.md        #   idea → PRD → product docs
 │   │   ├── content-writer.md           #   copy, microcopy, emails
@@ -455,8 +471,10 @@ my-app/
 │   │   ├── backend-developer.md        #   data model, API, server
 │   │   ├── frontend-developer.md       #   components, pages, client
 │   │   ├── devops.md                   #   deploy, infra, CI/CD
-│   │   └── maintainer.md              #   doc updates, changelog
-│   ├── commands/                       # 22 slash commands
+│   │   ├── maintainer.md              #   doc updates, changelog
+│   │   ├── test-writer.md             #   auto-generates tests after /dev tasks
+│   │   └── code-reviewer.md           #   security/quality code review
+│   ├── commands/                       # 25 slash commands
 │   │   ├── research-idea.md            #   → researcher
 │   │   ├── build-idea.md              #   → product-architect
 │   │   ├── build-product.md           #   → product-architect + content-writer
@@ -478,7 +496,10 @@ my-app/
 │   │   ├── pivot.md                  #   archive + change direction
 │   │   ├── export.md                 #   export project summary
 │   │   ├── validate.md              #   state integrity check + auto-fix
-│   │   └── upgrade.md               #   check engine version, update instructions
+│   │   ├── upgrade.md               #   check engine version, update instructions
+│   │   ├── review-code.md          #   code review for security/quality
+│   │   ├── fix-ci.md               #   auto-diagnose and fix CI failures
+│   │   └── deploy.md               #   deploy to production/staging
 │   ├── skills/                        # 20 knowledge bases
 │   │   ├── project-context/           #   state machine rules
 │   │   ├── document-templates/        #   section structures for all docs
@@ -523,7 +544,7 @@ my-app/
 └── status.js                          # terminal status dashboard (Node.js)
 ```
 
-## 10 agents
+## 12 agents
 
 Each agent is a detailed system prompt with role, skills to read, process, output format, failure modes, and coordination rules.
 
@@ -537,8 +558,10 @@ Each agent is a detailed system prompt with role, skills to read, process, outpu
 | **tech-architect** | Stack selection, architecture decisions | 6, 9 | technical-architecture, dev-conventions, integrations-doc |
 | **backend-developer** | Data model, API, server logic, migrations | 6 | data-model, api-reference, database-migrations-log |
 | **frontend-developer** | Components, pages, client architecture | 6 | frontend-architecture |
-| **devops** | Deploy, infrastructure, CI/CD, security | 6 | deploy-guide, services-vendors-registry, security-privacy-doc, infrastructure-plan |
+| **devops** | Deploy, infrastructure, CI/CD, security, deployment execution | 6 | deploy-guide, services-vendors-registry, security-privacy-doc, infrastructure-plan |
 | **maintainer** | Document audits, changelog, known issues | 8 | known-issues, changelog |
+| **test-writer** | Auto-generates unit/integration/e2e tests after /dev tasks | 8 | test files (co-located) |
+| **code-reviewer** | Security/quality/architecture review of generated code | 8 | review reports (read-only) |
 
 ## 20 skills
 

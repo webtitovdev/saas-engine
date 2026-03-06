@@ -128,7 +128,7 @@ Step               │ Command            │ Agent(s)                          
 5. Design          │ /build-design      │ designer                          │ build-marketing ✓
 6. Architecture    │ /build-architecture│ tech-architect → frontend-developer → backend-developer → devops │ build-design ✓
 7. Dev Planning    │ /plan-development  │ devops → backend-developer → frontend-developer │ build-architecture ✓
-8. Development     │ /dev               │ backend-developer, frontend-developer, content-writer, devops │ plan-development ✓
+8. Development     │ /dev               │ backend-developer, frontend-developer, content-writer, devops, test-writer, code-reviewer │ plan-development ✓
 ```
 
 Between steps 2-7, user must run `/review` then `/approve` to advance.
@@ -167,7 +167,7 @@ Phase │ Name                │ Categories         │ Agent(s)               
   3   │ Backend             │ B-xxx, A-xxx, I-xxx│ backend-developer       │ API works, auth, integrations
   4   │ Frontend            │ F-xxx, FF-xxx      │ frontend-developer      │ All pages, connected to API
   5   │ Content & Polish    │ C-xxx              │ content-writer, frontend-developer│ Landing, SEO, emails, copy
-  6   │ Integration & Launch│ T-xxx, DP-xxx      │ all devs, devops        │ E2E tests, production deploy
+  6   │ Integration & Launch│ T-xxx, DP-xxx      │ all devs, devops, test-writer │ E2E tests, production deploy
 ```
 
 Tasks within each phase follow dependency order. `/dev --phase <name>` runs only tasks from a specific phase.
@@ -192,6 +192,9 @@ These commands work alongside the pipeline:
 | `/maintain` | Audit all documents for staleness and gaps | Depends |
 | `/validate` | Check state integrity, auto-fix inconsistencies | Yes (fixes only) |
 | `/upgrade` | Check engine version and show update instructions | No |
+| `/review-code` | Review source code for security/quality issues | No |
+| `/fix-ci` | Auto-diagnose and fix CI/CD pipeline failures | Yes (code fixes) |
+| `/deploy` | Deploy application to production/staging | No |
 
 ## How to Update State After Work
 

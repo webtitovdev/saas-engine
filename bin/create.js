@@ -95,8 +95,8 @@ try {
 
 console.log('\x1b[32m✓ Project created successfully!\x1b[0m\n');
 console.log('  Structure:');
-console.log('    .claude/agents/      — 10 AI agent system prompts');
-console.log('    .claude/commands/    — 22 slash commands for Claude Code');
+console.log('    .claude/agents/      — 12 AI agent system prompts');
+console.log('    .claude/commands/    — 25 slash commands for Claude Code');
 console.log('    .claude/skills/      — 20 knowledge bases');
 console.log('    docs/               — 39 document templates');
 console.log('    research/           — raw research data');
