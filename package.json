@@ -1,6 +1,6 @@
 {
   "name": "create-saas-project",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Scaffold a SaaS project with AI-powered documentation workflow for Claude Code",
   "bin": {
     "create-saas-project": "./bin/create.js"
